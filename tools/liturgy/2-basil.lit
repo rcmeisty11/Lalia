@@ -1,0 +1,75 @@
+= basil | Ἡ Θεία Λειτουργία τοῦ Μεγάλου Βασιλείου | Divine Liturgy of St. Basil the Great | Celebrated about ten times a year: the Sundays of Great Lent, Holy Thursday and Saturday, the eves of Christmas and Theophany, and the feast of St. Basil (January 1).
+
+!: The audible parts of the Liturgy of St. Basil are the same as those of St. John Chrysostom except where shown. The priest’s longer anaphora prayers are said quietly.
+
+## opening | Εὐλογημένη ἡ βασιλεία | Opening Blessing
+@use dl-opening
+
+## great-litany | Τὰ Εἰρηνικά | The Great Litany
+@use great-litany
+
+@alt antiphons | Τὰ Ἀντίφωνα | Antiphons
+## antiphons | Τὰ Ἀντίφωνα | The Antiphons | antiphons = «Ταῖς πρεσβείαις»
+@use dl-antiphons
+
+## typika-1 | Α΄ Στάσις Τυπικῶν | Typika: First Antiphon (Psalm 102) | antiphons = Τυπικά · Typika
+@use dl-typika-1
+
+## typika-2 | Β΄ Στάσις Τυπικῶν | Typika: Second Antiphon (Psalm 145) | antiphons = Τυπικά · Typika
+@use dl-typika-2
+
+## beatitudes | Οἱ Μακαρισμοί | Typika: The Beatitudes | antiphons = Τυπικά · Typika
+@use dl-beatitudes
+
+## entrance | Ἡ Μικρὰ Εἴσοδος | Small Entrance
+@use dl-entrance
+
+## trisagion | Ὁ Τρισάγιος Ὕμνος | The Trisagion Hymn
+@use trisagion-hymn
+
+## readings | Ἀπόστολος καὶ Εὐαγγέλιον | Epistle and Gospel
+@use dl-readings
+
+## fervent-litany | Ἡ Ἐκτενής | The Fervent Litany
+@use fervent-litany
+
+## cherubic-hymn | Ὁ Χερουβικὸς Ὕμνος | The Cherubic Hymn
+!: On Holy Saturday, “Let all mortal flesh keep silence” (Σιγησάτω πᾶσα σὰρξ βροτεία) replaces the Cherubic Hymn; on Holy Thursday, “Of thy mystical supper” (Τοῦ δείπνου σου τοῦ μυστικοῦ).
+C: Οἱ τὰ Χερουβὶμ μυστικῶς εἰκονίζοντες, καὶ τῇ ζωοποιῷ Τριάδι τὸν τρισάγιον ὕμνον προσᾴδοντες, πᾶσαν τὴν βιοτικὴν ἀποθώμεθα μέριμναν.
+@use dl-great-entrance
+C: Ὡς τὸν Βασιλέα τῶν ὅλων ὑποδεξόμενοι, ταῖς ἀγγελικαῖς ἀοράτως δορυφορούμενον τάξεσιν. Ἀλληλούϊα, ἀλληλούϊα, ἀλληλούϊα.
+
+## supplication | Τὰ Πληρωτικά | Litany of Supplication
+@use dl-supplication
+
+## creed | Τὸ Σύμβολον τῆς Πίστεως | The Creed
+@use creed
+
+## anaphora | Ἡ Ἁγία Ἀναφορά | The Holy Anaphora
+@use dl-anaphora-dialogue
+!: In St. Basil’s Liturgy the words of institution are introduced: “He gave it to his holy disciples and apostles, saying:”
+@use dl-institution
+P: Ἐξαιρέτως τῆς Παναγίας, ἀχράντου, ὑπερευλογημένης, ἐνδόξου Δεσποίνης ἡμῶν Θεοτόκου καὶ ἀειπαρθένου Μαρίας.
+C: Ἐπὶ σοὶ χαίρει, Κεχαριτωμένη, πᾶσα ἡ κτίσις, ἀγγέλων τὸ σύστημα καὶ ἀνθρώπων τὸ γένος, ἡγιασμένε ναὲ καὶ παράδεισε λογικέ, παρθενικὸν καύχημα, ἐξ ἧς Θεὸς ἐσαρκώθη καὶ παιδίον γέγονεν, ὁ πρὸ αἰώνων ὑπάρχων Θεὸς ἡμῶν· τὴν γὰρ σὴν μήτραν θρόνον ἐποίησε, καὶ τὴν σὴν γαστέρα πλατυτέραν οὐρανῶν ἀπειργάσατο. Ἐπὶ σοὶ χαίρει, Κεχαριτωμένη, πᾶσα ἡ κτίσις· δόξα σοι.
+@use dl-diptychs-end
+
+## lords-prayer | Ἡ Κυριακὴ Προσευχή | Litany and Lord’s Prayer
+@use dl-lords-prayer-litany
+
+## holy-things | Τὰ ἅγια τοῖς ἁγίοις | “The Holy Things for the Holy”
+@use dl-holy-things
+
+@alt koinonikon | Κοινωνικόν | Communion Hymn
+@use koinonika
+
+## communion | Ἡ Θεία Κοινωνία | Holy Communion
+@use dl-communion
+
+## thanksgiving | Ἡ Εὐχαριστία | Thanksgiving
+@use dl-thanksgiving
+
+## dismissal | Ἡ Ἀπόλυσις | Dismissal
+@use dl-dismissal-start
+P: Ὁ ἀναστὰς ἐκ νεκρῶν, Χριστὸς ὁ ἀληθινὸς Θεὸς ἡμῶν, ταῖς πρεσβείαις τῆς παναχράντου καὶ παναμώμου ἁγίας αὐτοῦ Μητρός, καὶ τοῦ ἐν ἁγίοις πατρὸς ἡμῶν Βασιλείου τοῦ Μεγάλου, Ἀρχιεπισκόπου Καισαρείας τῆς Καππαδοκίας, καὶ πάντων τῶν Ἁγίων, ἐλεήσαι καὶ σώσαι ἡμᾶς, ὡς ἀγαθὸς καὶ φιλάνθρωπος.
+C: Ἀμήν.
+@use dismissal-end

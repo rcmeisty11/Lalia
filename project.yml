@@ -1,0 +1,43 @@
+name: Lalia
+options:
+  bundleIdPrefix: com.randallmeister
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "4"
+    SWIFT_VERSION: "5.0"
+    # Set your Apple Developer Team ID here (Xcode › Settings › Accounts), or pick it in Signing & Capabilities.
+    DEVELOPMENT_TEAM: "9GQ93K325T"
+targets:
+  Lalia:
+    type: application
+    platform: iOS
+    sources:
+      - path: Lalia
+        excludes:
+          - "Resources/Data"
+          - "Resources/Chants"
+      - path: Lalia/Resources/Data
+        type: folder
+        buildPhase: resources
+      - path: Lalia/Resources/Chants
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.randallmeister.lalia
+        PRODUCT_NAME: Lalia
+        INFOPLIST_FILE: Lalia/Info.plist
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_PREVIEWS: YES
+        # The upload server for testers' recordings is set in Config/Lalia.xcconfig (secrets in
+        # Config/Secrets.xcconfig, which git ignores).
+    configFiles:
+      Debug: Config/Lalia.xcconfig
+      Release: Config/Lalia.xcconfig

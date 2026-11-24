@@ -1,0 +1,205 @@
+{
+ "about": "Which part of the Divine Liturgy each recording in this folder is. Used by tools/label_parts.py. 'match' is the start of the file name. mode 'aligned' keeps the word-by-word tags from tag_service.py (recited parts); mode 'part-aligned' aligns the file to its own part's text only (chant syllabic enough to follow, like the Typika psalms); mode 'whole' labels the whole file as the part without word timings (drawn-out chant the aligner can't follow). 'text' is the part's words when they're fixed: {app: section key, from: [first words of each sentence to include]} takes them from the app's liturgy text; a plain string is used as is; null when the words change by day or aren't in the app yet.",
+ "service": "chrysostom",
+ "parts": [
+  {
+   "match": "«Εὐλογημένη ἡ Βασιλεία»",
+   "id": "chrysostom.opening+great-litany",
+   "title": "Opening Blessing and Great Litany",
+   "mode": "aligned",
+   "text": {
+    "app": [
+     "chrysostom.opening",
+     "chrysostom.great-litany"
+    ]
+   }
+  },
+  {
+   "match": "Α΄ Στάσις Τυπικῶν",
+   "id": "chrysostom.typika-1",
+   "title": "First Typika Antiphon (Ps 102)",
+   "mode": "part-aligned",
+   "text": {
+    "app": "chrysostom.typika-1"
+   }
+  },
+  {
+   "match": "Β΄ Στάσις Τυπικῶν",
+   "id": "chrysostom.typika-2",
+   "title": "Second Typika Antiphon (Ps 145) and Ὁ Μονογενής",
+   "mode": "part-aligned",
+   "text": {
+    "app": "chrysostom.typika-2"
+   }
+  },
+  {
+   "match": "Μακαρισμοί",
+   "id": "chrysostom.beatitudes",
+   "title": "Beatitudes with troparia (Third Typika Antiphon)",
+   "mode": "whole",
+   "text": {
+    "app": "chrysostom.beatitudes"
+   }
+  },
+  {
+   "match": "Μικρὴ Εἴσοδος",
+   "id": "chrysostom.entrance+apolytikia",
+   "title": "Small Entrance, Eisodikon, Apolytikia",
+   "mode": "whole",
+   "text": null
+  },
+  {
+   "match": "Τρισάγιος Ὕμνος",
+   "id": "chrysostom.trisagion",
+   "title": "Trisagion Hymn",
+   "mode": "whole",
+   "text": "Ἅγιος ὁ Θεός, Ἅγιος ἰσχυρός, Ἅγιος ἀθάνατος, ἐλέησον ἡμᾶς. Δόξα Πατρὶ καὶ Υἱῷ καὶ Ἁγίῳ Πνεύματι, καὶ νῦν καὶ ἀεὶ καὶ εἰς τοὺς αἰῶνας τῶν αἰώνων. Ἀμήν. Ἅγιος ἀθάνατος, ἐλέησον ἡμᾶς."
+  },
+  {
+   "match": "Δύναμις Τρισαγίου",
+   "id": "chrysostom.trisagion-dynamis",
+   "title": "Dynamis of the Trisagion",
+   "mode": "whole",
+   "text": "Δύναμις. Ἅγιος ὁ Θεός, Ἅγιος ἰσχυρός, Ἅγιος ἀθάνατος, ἐλέησον ἡμᾶς."
+  },
+  {
+   "match": "Προκείμενον τοῦ Ἀποστόλου",
+   "id": "chrysostom.epistle",
+   "title": "Prokeimenon and Epistle",
+   "mode": "whole",
+   "text": null
+  },
+  {
+   "match": "Ἀλληλουϊάριον",
+   "id": "chrysostom.allelouiarion",
+   "title": "Allelouiarion",
+   "mode": "whole",
+   "text": null
+  },
+  {
+   "match": "Εὐαγγελικὸν ἀνάγνωσμα",
+   "id": "chrysostom.gospel",
+   "title": "Gospel and «Δόξα σοι, Κύριε»",
+   "mode": "whole",
+   "text": null
+  },
+  {
+   "match": "Ἐκτενὴς δέησις",
+   "id": "chrysostom.anaphora-end+lords-prayer",
+   "title": "End of the Anaphora, Litany and Lord's Prayer",
+   "mode": "aligned",
+   "text": {
+    "app": "chrysostom.lords-prayer"
+   }
+  },
+  {
+   "match": "Ἐκτενής, αἰτήσεις Κατηχουμένων",
+   "id": "chrysostom.fervent+catechumens+faithful",
+   "title": "Fervent Litany, Litanies of the Catechumens and Faithful",
+   "mode": "aligned",
+   "text": null
+  },
+  {
+   "match": "Χερουβικὸς Ὕμνος",
+   "id": "chrysostom.cherubic-hymn",
+   "title": "Cherubic Hymn and Great Entrance",
+   "mode": "whole",
+   "text": {
+    "app": "chrysostom.cherubic-hymn"
+   }
+  },
+  {
+   "match": "Πληρωτικά",
+   "id": "chrysostom.supplication",
+   "title": "Litany of Supplication",
+   "mode": "aligned",
+   "text": {
+    "app": "chrysostom.supplication"
+   }
+  },
+  {
+   "match": "Σύμβολον τῆς Πίστεως",
+   "id": "chrysostom.creed",
+   "title": "The Creed",
+   "mode": "aligned",
+   "text": {
+    "app": "chrysostom.creed"
+   }
+  },
+  {
+   "match": "Ἁγία Ἀναφορά",
+   "id": "chrysostom.anaphora",
+   "title": "The Holy Anaphora",
+   "mode": "aligned",
+   "text": null
+  },
+  {
+   "match": "«Ἄξιόν ἐστιν»",
+   "id": "chrysostom.axion-estin",
+   "title": "Axion Estin",
+   "mode": "whole",
+   "text": {
+    "app": "chrysostom.anaphora",
+    "from": [
+     "Ἄξιόν ἐστιν"
+    ]
+   }
+  },
+  {
+   "match": "Κοινωνικόν, «Ποτήριον σωτηρίου",
+   "id": "chrysostom.koinonikon-theotokos",
+   "title": "Communion Hymn «Ποτήριον σωτηρίου»",
+   "mode": "whole",
+   "text": {
+    "app": "chrysostom.koinonikon-theotokos"
+   }
+  },
+  {
+   "match": "Θεία Μετάληψις",
+   "id": "chrysostom.communion+thanksgiving",
+   "title": "Holy Communion and Thanksgiving Litany",
+   "mode": "aligned",
+   "text": null
+  },
+  {
+   "match": "Ὀπισθάμβωνος εὐχή",
+   "id": "chrysostom.opisthambonos",
+   "title": "Prayer behind the Ambo",
+   "mode": "aligned",
+   "text": null
+  },
+  {
+   "match": "«Εἴη τὸ ὄνομα Κυρίου»",
+   "id": "chrysostom.eie-to-onoma",
+   "title": "«Εἴη τὸ ὄνομα Κυρίου»",
+   "mode": "whole",
+   "text": {
+    "app": "chrysostom.dismissal",
+    "from": [
+     "Εἴη τὸ ὄνομα"
+    ]
+   }
+  },
+  {
+   "match": "«Παναγία Δέσποινα»",
+   "id": "vespers.st-demetrios.theotokion",
+   "title": "«Παναγία Δέσποινα», Theotokion of Vespers (St Demetrios)",
+   "mode": "whole",
+   "text": null
+  },
+  {
+   "match": "Ἀπολυτίκια, εὐχὴ Κολλύβων",
+   "id": "memorial.kollyva",
+   "title": "Apolytikia and Blessing of Kollyva",
+   "mode": "whole",
+   "text": null
+  },
+  {
+   "match": "Ἀπόλυσις",
+   "id": "chrysostom.dismissal",
+   "title": "Dismissal",
+   "mode": "aligned",
+   "text": null
+  }
+ ]
+}

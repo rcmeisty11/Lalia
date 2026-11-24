@@ -1,0 +1,13 @@
+build/
+*.xcuserstate
+xcuserdata/
+.DS_Store
+tools/.venv/
+__pycache__/
+.wrangler/
+# Local secrets (upload token): see Config/Secrets.example.xcconfig
+Config/Secrets.xcconfig
+# Recordings that aren't ours to publish; parts.json and the link list stay
+liturgyaudio/*.mp3
+# Leftover duplicate of the generated project
+Lalia 2.xcodeproj/

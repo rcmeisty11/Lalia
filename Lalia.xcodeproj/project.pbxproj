@@ -1,0 +1,459 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0E857D1C18021465666CCCCC /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 3D409F18874C7CE2D1A683BF /* PrivacyInfo.xcprivacy */; };
+		3471F73AA36BA5576CC0A9F1 /* LaliaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 014B0D78E2550E5AE43D7F03 /* LaliaApp.swift */; };
+		467846B25B4A45238FBAB287 /* Data in Resources */ = {isa = PBXBuildFile; fileRef = 7E1258F888568FB0D5DE9B5A /* Data */; };
+		469E418E7E37C164CE492739 /* Chants in Resources */ = {isa = PBXBuildFile; fileRef = 84BDF8A07F5BF302667467A4 /* Chants */; };
+		47D8CEB0C89BA5B7BFC21B7D /* Library.swift in Sources */ = {isa = PBXBuildFile; fileRef = F68B96AF5B368FECBE3F8EE5 /* Library.swift */; };
+		4CF9B4CDBA68CE2167362658 /* wrangler-account.json in Resources */ = {isa = PBXBuildFile; fileRef = 277842508BF5B9030BD9B19F /* wrangler-account.json */; };
+		5D2DD721DCD7527B35F6468D /* SpeechController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99419C2E2C2F6555E1C44058 /* SpeechController.swift */; };
+		85B378A1B10E904B52D08401 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E11129D3321C3103517F535 /* SettingsView.swift */; };
+		8851B38399D636D957193EF6 /* NewTestamentViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BD932F39C3E3E07E3E6A8C7 /* NewTestamentViews.swift */; };
+		9283E57E0E8D8F6736FD1969 /* GreekText.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3D90AEEE730D3B84B42963B /* GreekText.swift */; };
+		96F155E37D0708FB2E4982F0 /* RecorderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE78B20DE467ACD2A9EDC515 /* RecorderView.swift */; };
+		A82FEFD66783CB80B46D9E6C /* FieldRecordingViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82D5C1F55D95A9BB379FD971 /* FieldRecordingViews.swift */; };
+		A9D9C5764F5577C06CCDAF02 /* FieldRecording.swift in Sources */ = {isa = PBXBuildFile; fileRef = B64CB2BC10E11CAF1DC3833B /* FieldRecording.swift */; };
+		A9E7616D6F59B846A82E7129 /* ChantPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BE36DBD03A6B79BEB749BD6 /* ChantPlayer.swift */; };
+		B283DC93927940621F31B7EB /* LiturgyViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B514B80E5C458B14E6CC7F84 /* LiturgyViews.swift */; };
+		C2B5A626D0E61F5CC7E3D605 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97DAB2EC663CC2A4F66F32D6 /* Assets.xcassets */; };
+		C4185F6D1357E03FE8833970 /* SyncEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B731B7D22BBCDBD17B7CE57E /* SyncEditorView.swift */; };
+		CC11F67DF485E2E7286AD65B /* ChantRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05E775AF562922D665DD7EB9 /* ChantRecorder.swift */; };
+		DD53939607CE5A918CD4A9B0 /* GreekParagraph.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90087C917526A1835340B775 /* GreekParagraph.swift */; };
+		EA94D988EC5A7C6AA90C7F6D /* ChantTiming.swift in Sources */ = {isa = PBXBuildFile; fileRef = 803EF62E03D6A9086609A2A8 /* ChantTiming.swift */; };
+		EFB42CEA0D1ECC64F4758609 /* FieldRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB9CC52AA640CC0ED1220E18 /* FieldRecorder.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		014B0D78E2550E5AE43D7F03 /* LaliaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaliaApp.swift; sourceTree = "<group>"; };
+		05E775AF562922D665DD7EB9 /* ChantRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChantRecorder.swift; sourceTree = "<group>"; };
+		277842508BF5B9030BD9B19F /* wrangler-account.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "wrangler-account.json"; sourceTree = "<group>"; };
+		2E11129D3321C3103517F535 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		3713256339BC2C6C0AE7FEF3 /* Lalia.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Lalia.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		3D409F18874C7CE2D1A683BF /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		4BD932F39C3E3E07E3E6A8C7 /* NewTestamentViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewTestamentViews.swift; sourceTree = "<group>"; };
+		7E1258F888568FB0D5DE9B5A /* Data */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Data; path = Lalia/Resources/Data; sourceTree = SOURCE_ROOT; };
+		803EF62E03D6A9086609A2A8 /* ChantTiming.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChantTiming.swift; sourceTree = "<group>"; };
+		82D5C1F55D95A9BB379FD971 /* FieldRecordingViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FieldRecordingViews.swift; sourceTree = "<group>"; };
+		84BDF8A07F5BF302667467A4 /* Chants */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Chants; path = Lalia/Resources/Chants; sourceTree = SOURCE_ROOT; };
+		8BE36DBD03A6B79BEB749BD6 /* ChantPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChantPlayer.swift; sourceTree = "<group>"; };
+		8F9A28D6C49DBE5091693A39 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		90087C917526A1835340B775 /* GreekParagraph.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GreekParagraph.swift; sourceTree = "<group>"; };
+		97DAB2EC663CC2A4F66F32D6 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		99419C2E2C2F6555E1C44058 /* SpeechController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechController.swift; sourceTree = "<group>"; };
+		B514B80E5C458B14E6CC7F84 /* LiturgyViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiturgyViews.swift; sourceTree = "<group>"; };
+		B64CB2BC10E11CAF1DC3833B /* FieldRecording.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FieldRecording.swift; sourceTree = "<group>"; };
+		B731B7D22BBCDBD17B7CE57E /* SyncEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncEditorView.swift; sourceTree = "<group>"; };
+		BC17A143820976C444CD4823 /* Lalia.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Lalia.xcconfig; sourceTree = "<group>"; };
+		D3D90AEEE730D3B84B42963B /* GreekText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GreekText.swift; sourceTree = "<group>"; };
+		EE78B20DE467ACD2A9EDC515 /* RecorderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecorderView.swift; sourceTree = "<group>"; };
+		F68B96AF5B368FECBE3F8EE5 /* Library.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Library.swift; sourceTree = "<group>"; };
+		FB9CC52AA640CC0ED1220E18 /* FieldRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FieldRecorder.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		06362FEC14D9A80A2D8B566C /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				3713256339BC2C6C0AE7FEF3 /* Lalia.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		1AE01388D5EA73C12C9724EB /* Lalia */ = {
+			isa = PBXGroup;
+			children = (
+				8F9A28D6C49DBE5091693A39 /* Info.plist */,
+				3D409F18874C7CE2D1A683BF /* PrivacyInfo.xcprivacy */,
+				24E592BFA11769985E708BEA /* .wrangler */,
+				E55007B40C62FDDBE3362143 /* App */,
+				C8C2522D6171DBC39E265F76 /* Audio */,
+				702EABEBA76259E8957FBE55 /* Model */,
+				320CAAEFC957247A323FA444 /* Resources */,
+				CFF7F5A002FDE8031CACF8A8 /* Views */,
+			);
+			path = Lalia;
+			sourceTree = "<group>";
+		};
+		24E592BFA11769985E708BEA /* .wrangler */ = {
+			isa = PBXGroup;
+			children = (
+				6F49BECDB563CFF1BEFFB571 /* cache */,
+			);
+			path = .wrangler;
+			sourceTree = "<group>";
+		};
+		320CAAEFC957247A323FA444 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				97DAB2EC663CC2A4F66F32D6 /* Assets.xcassets */,
+				84BDF8A07F5BF302667467A4 /* Chants */,
+				7E1258F888568FB0D5DE9B5A /* Data */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		6F49BECDB563CFF1BEFFB571 /* cache */ = {
+			isa = PBXGroup;
+			children = (
+				277842508BF5B9030BD9B19F /* wrangler-account.json */,
+			);
+			path = cache;
+			sourceTree = "<group>";
+		};
+		702EABEBA76259E8957FBE55 /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				B64CB2BC10E11CAF1DC3833B /* FieldRecording.swift */,
+				D3D90AEEE730D3B84B42963B /* GreekText.swift */,
+				F68B96AF5B368FECBE3F8EE5 /* Library.swift */,
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
+		9C17B92694079E6660E7D6B6 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				BC17A143820976C444CD4823 /* Lalia.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		C8C2522D6171DBC39E265F76 /* Audio */ = {
+			isa = PBXGroup;
+			children = (
+				8BE36DBD03A6B79BEB749BD6 /* ChantPlayer.swift */,
+				05E775AF562922D665DD7EB9 /* ChantRecorder.swift */,
+				803EF62E03D6A9086609A2A8 /* ChantTiming.swift */,
+				FB9CC52AA640CC0ED1220E18 /* FieldRecorder.swift */,
+				99419C2E2C2F6555E1C44058 /* SpeechController.swift */,
+			);
+			path = Audio;
+			sourceTree = "<group>";
+		};
+		CFF7F5A002FDE8031CACF8A8 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				82D5C1F55D95A9BB379FD971 /* FieldRecordingViews.swift */,
+				90087C917526A1835340B775 /* GreekParagraph.swift */,
+				B514B80E5C458B14E6CC7F84 /* LiturgyViews.swift */,
+				4BD932F39C3E3E07E3E6A8C7 /* NewTestamentViews.swift */,
+				EE78B20DE467ACD2A9EDC515 /* RecorderView.swift */,
+				2E11129D3321C3103517F535 /* SettingsView.swift */,
+				B731B7D22BBCDBD17B7CE57E /* SyncEditorView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		E55007B40C62FDDBE3362143 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				014B0D78E2550E5AE43D7F03 /* LaliaApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		F469AC89A1B15695F5E5DC40 = {
+			isa = PBXGroup;
+			children = (
+				9C17B92694079E6660E7D6B6 /* Config */,
+				1AE01388D5EA73C12C9724EB /* Lalia */,
+				06362FEC14D9A80A2D8B566C /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		1599A3F2EE863E3D2BCDDB69 /* Lalia */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E2254753AC951C9003131D8F /* Build configuration list for PBXNativeTarget "Lalia" */;
+			buildPhases = (
+				2640F94F880D5A2AEE3DAEE9 /* Sources */,
+				230F5FE996B3E8314FE50689 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Lalia;
+			packageProductDependencies = (
+			);
+			productName = Lalia;
+			productReference = 3713256339BC2C6C0AE7FEF3 /* Lalia.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		8BC32238D74C54B2E6DF89B5 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					1599A3F2EE863E3D2BCDDB69 = {
+						DevelopmentTeam = 9GQ93K325T;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 20E905716BDB53014323C19A /* Build configuration list for PBXProject "Lalia" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = F469AC89A1B15695F5E5DC40;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 06362FEC14D9A80A2D8B566C /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				1599A3F2EE863E3D2BCDDB69 /* Lalia */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		230F5FE996B3E8314FE50689 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C2B5A626D0E61F5CC7E3D605 /* Assets.xcassets in Resources */,
+				469E418E7E37C164CE492739 /* Chants in Resources */,
+				467846B25B4A45238FBAB287 /* Data in Resources */,
+				0E857D1C18021465666CCCCC /* PrivacyInfo.xcprivacy in Resources */,
+				4CF9B4CDBA68CE2167362658 /* wrangler-account.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		2640F94F880D5A2AEE3DAEE9 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A9E7616D6F59B846A82E7129 /* ChantPlayer.swift in Sources */,
+				CC11F67DF485E2E7286AD65B /* ChantRecorder.swift in Sources */,
+				EA94D988EC5A7C6AA90C7F6D /* ChantTiming.swift in Sources */,
+				EFB42CEA0D1ECC64F4758609 /* FieldRecorder.swift in Sources */,
+				A9D9C5764F5577C06CCDAF02 /* FieldRecording.swift in Sources */,
+				A82FEFD66783CB80B46D9E6C /* FieldRecordingViews.swift in Sources */,
+				DD53939607CE5A918CD4A9B0 /* GreekParagraph.swift in Sources */,
+				9283E57E0E8D8F6736FD1969 /* GreekText.swift in Sources */,
+				3471F73AA36BA5576CC0A9F1 /* LaliaApp.swift in Sources */,
+				47D8CEB0C89BA5B7BFC21B7D /* Library.swift in Sources */,
+				B283DC93927940621F31B7EB /* LiturgyViews.swift in Sources */,
+				8851B38399D636D957193EF6 /* NewTestamentViews.swift in Sources */,
+				96F155E37D0708FB2E4982F0 /* RecorderView.swift in Sources */,
+				85B378A1B10E904B52D08401 /* SettingsView.swift in Sources */,
+				5D2DD721DCD7527B35F6468D /* SpeechController.swift in Sources */,
+				C4185F6D1357E03FE8833970 /* SyncEditorView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		3446D3F7499E7E0A96520792 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = BC17A143820976C444CD4823 /* Lalia.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_FILE = Lalia/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.randallmeister.lalia;
+				PRODUCT_NAME = Lalia;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		93AC5420EB06682F4D2703DC /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 4;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 9GQ93K325T;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		B75A4C230EF6362E26A1E53D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 4;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 9GQ93K325T;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		C6EC019581415E2EAC864B4F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = BC17A143820976C444CD4823 /* Lalia.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_FILE = Lalia/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.randallmeister.lalia;
+				PRODUCT_NAME = Lalia;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		20E905716BDB53014323C19A /* Build configuration list for PBXProject "Lalia" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B75A4C230EF6362E26A1E53D /* Debug */,
+				93AC5420EB06682F4D2703DC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E2254753AC951C9003131D8F /* Build configuration list for PBXNativeTarget "Lalia" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C6EC019581415E2EAC864B4F /* Debug */,
+				3446D3F7499E7E0A96520792 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 8BC32238D74C54B2E6DF89B5 /* Project object */;
+}

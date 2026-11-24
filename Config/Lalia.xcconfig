@@ -1,0 +1,9 @@
+// Build settings shared by every build of the Lalia target.
+
+// Where testers' recordings are sent (see tools/upload-worker/README.md). The real values live in
+// Config/Secrets.xcconfig, which git ignores: copy Secrets.example.xcconfig to it and fill it in.
+// Left empty, the app offers Export as File instead of Send.
+LALIA_UPLOAD_URL =
+LALIA_UPLOAD_TOKEN =
+
+#include? "Secrets.xcconfig"

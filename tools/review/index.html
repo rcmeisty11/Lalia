@@ -127,6 +127,10 @@ const GAP_LABELS = ['', 'Sermon or announcements', 'Hymn of the day', 'Epistle r
 const TONES = [['', 'Tone (optional)'], ['1', '1st tone · Ἦχος α´'], ['2', '2nd tone · Ἦχος β´'], ['3', '3rd tone · Ἦχος γ´'],
   ['4', '4th tone · Ἦχος δ´'], ['pl1', 'Plagal 1st · Ἦχος πλ. α´'], ['pl2', 'Plagal 2nd · Ἦχος πλ. β´'],
   ['grave', 'Grave · Ἦχος βαρύς'], ['pl4', 'Plagal 4th · Ἦχος πλ. δ´']];
+// The people's and choir's short responses: one click adds one to "Words sung here".
+const RESPONSES = ['Κύριε, ἐλέησον.', 'Παράσχου, Κύριε.', 'Σοί, Κύριε.', 'Ἀμήν.', 'Καὶ τῷ πνεύματί σου.',
+  'Καὶ μετὰ τοῦ πνεύματός σου.', 'Δόξα σοι, Κύριε, δόξα σοι.'];
+const serviceText = {};   // service id → [{key, role, text}], loaded when first needed
 let services = [], partNames = {}, tags = null, rec = null, sel = -1, dirty = false, flat = [], onWord = null;
 
 const fmt = t => { t = Math.max(0, Math.floor(t || 0)); return `${Math.floor(t/3600)}:${String(Math.floor(t/60)%60).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`; };
@@ -183,6 +187,7 @@ function renderAll() {
 
 function segName(s) {
   if (s.kind === 'section') return s.title || partNames[s.key]?.en || s.key;
+  if (s.text) return '“' + (s.text.length > 40 ? s.text.slice(0, 40) + '…' : s.text) + '”';
   return s.label ? s.label + (s.tone ? ` · ${TONES.find(t => t[0] === s.tone)?.[1].split(' · ')[0]}` : '') : 'Outside the text — name it';
 }
 
@@ -193,7 +198,7 @@ function renderList() {
     r.className = 'row' + (s.kind === 'gap' ? ' gap' : '') + (i === sel ? ' sel' : '');
     const chip = s.kind === 'section'
       ? `<span class="chip ${s.review ? 'flag' : 'good'}">${Math.round((s.score || 0) * 100)}%</span>`
-      : (s.label ? '' : '<span class="chip flag">name</span>');
+      : (s.label || s.text ? '' : '<span class="chip flag">name</span>');
     const sub = s.kind === 'section' ? (partNames[s.key] ? partNames[s.key].gr : '') + (s.skipped?.length ? ` · ${s.skipped.length} sentence${s.skipped.length === 1 ? '' : 's'} not heard` : '') : `${Math.round(s.end - s.start)} s`;
     r.innerHTML = `<span class="t">${fmt(s.start)}</span><span class="name"></span>${chip}<span class="sub"></span>`;
     r.querySelector('.name').textContent = segName(s);
@@ -259,6 +264,23 @@ function partOptions(current) {
   return h;
 }
 
+// "What is it" for a stretch outside the text: general labels, plus the parts of this recording's
+// service, for sung parts the aligner can't follow (Cherubic Hymn, Communion Hymn…). A part chosen
+// here is exported as training windows labeled with that part.
+function gapOptions(s) {
+  const esc = t => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  let h = GAP_LABELS.map(l => `<option value="${esc(l)}"${!s.part && l === (s.label || '') ? ' selected' : ''}>${l || 'Choose…'}</option>`).join('');
+  const svc = services.find(x => x.id === tags.service);
+  if (svc) {
+    h += `<optgroup label="A part of the ${esc(svc.en)}">` + svc.sections.map(x =>
+      `<option value="part:${x.key}"${s.part === x.key ? ' selected' : ''}>${esc(x.en)} · ${esc(x.gr)}</option>`).join('') + '</optgroup>';
+  }
+  if (s.part && !(svc && svc.sections.some(x => x.key === s.part))) {
+    h += `<option value="part:${esc(s.part)}" selected>${esc(s.label || s.part)}</option>`;
+  }
+  return h;
+}
+
 function renderDetail() {
   const el = $('#detail');
   const s = tags.segments[sel];
@@ -280,8 +302,16 @@ function renderDetail() {
       <div class="crow"><label>Part</label><select id="part">${partOptions(s.key)}</select>
         <button class="btn small" data-a="realign" title="Align this part's text again between the start and end above">Re-align</button>
         <button class="btn small" data-a="togap">Not this part (outside the text)</button></div>` : `
-      <div class="crow"><label>What is it</label><select id="label">${GAP_LABELS.map(l => `<option${l === (s.label || '') ? ' selected' : ''} value="${l}">${l || 'Choose…'}</option>`).join('')}</select>
+      <div class="crow"><label>What is it</label><select id="label">${gapOptions(s)}</select>
         <input id="note" placeholder="Note (e.g. Apolytikion of St Nicholas)" value="" style="flex:1;min-width:12rem;background:var(--raised);border:1px solid var(--line);border-radius:6px;padding:.3rem .5rem"></div>
+      <div class="crow"><label>Words sung here</label><div style="flex:1;display:flex;flex-direction:column;gap:.4rem">
+        <div>${RESPONSES.map((r, i) => `<button class="btn small" data-resp="${i}">${r}</button>`).join(' ')}</div>
+        <div><select id="fromsec">${partOptions(s.part || nearestSection(sel))}</select>
+          <span class="hint">Click a sentence below to add it.</span></div>
+        <div class="text" id="sentences" style="max-height:12rem;overflow:auto"></div>
+        <textarea id="words" rows="2" placeholder="The exact words sung in this stretch (leave empty if unknown)" style="background:var(--raised);border:1px solid var(--line);border-radius:6px;padding:.3rem .5rem;font:inherit"></textarea>
+        <div><button class="btn small" data-a="clearwords">Clear words</button>
+          <span class="hint" id="wordshint"></span></div></div></div>
       <div class="crow"><label>It's a part</label><select id="alignas">${partOptions('')}</select>
         <button class="btn small" data-a="alignas">Align as this part</button>
         <button class="btn small" data-a="split" title="Split this stretch at the playhead">Split at playhead</button></div>`}
@@ -296,8 +326,18 @@ function renderDetail() {
   el.querySelectorAll('[data-a]').forEach(b => b.onclick = () => act(b.dataset.a));
   el.querySelector('#tone').onchange = e => { s.tone = e.target.value || undefined; setDirty(true); renderList(); };
   if (!isSec) {
-    el.querySelector('#label').onchange = e => { s.label = e.target.value; setDirty(true); renderList(); renderTracks(); el.querySelector('h2').textContent = segName(s); };
+    el.querySelector('#label').onchange = e => {
+      const v = e.target.value;
+      if (v.startsWith('part:')) { s.part = v.slice(5); s.label = partNames[s.part]?.en || s.part; }
+      else { delete s.part; s.label = v; }
+      setDirty(true); renderList(); renderTracks(); el.querySelector('h2').textContent = segName(s); };
     el.querySelector('#note').oninput = e => { s.note = e.target.value; setDirty(true); };
+    const words = el.querySelector('#words');
+    words.value = s.text || '';
+    words.oninput = () => setWords(s, words.value, false);
+    el.querySelectorAll('[data-resp]').forEach(b => b.onclick = () => addWords(s, RESPONSES[+b.dataset.resp]));
+    el.querySelector('#fromsec').onchange = () => showSentences(s);
+    showSentences(s); wordsHint(s);
   }
   if (isSec) {
     const box = el.querySelector('#text');
@@ -322,6 +362,54 @@ function renderDetail() {
   }
 }
 
+// The part just before stretch i (a response belongs to the litany it answers).
+function nearestSection(i) {
+  for (let j = i; j >= 0; j--) if (tags.segments[j].kind === 'section') return tags.segments[j].key;
+  for (let j = i; j < tags.segments.length; j++) if (tags.segments[j].kind === 'section') return tags.segments[j].key;
+  return '';
+}
+
+// Words marked by hand: the stretch becomes a training clip with exactly these words (no word timings
+// needed) and, if it has a part, part windows too.
+function setWords(s, text, redraw = true) {
+  s.text = text.replace(/\s+/g, ' ').trim() || undefined;
+  if (s.text && !s.part) {
+    const key = $('#fromsec')?.value || nearestSection(sel);
+    if (key) { s.part = key; if (!s.label) s.label = partNames[key]?.en || key; }
+  }
+  if (redraw) { $('#words').value = s.text || ''; $('#label').innerHTML = gapOptions(s); }
+  setDirty(true); renderList(); wordsHint(s);
+  $('#detail h2').textContent = segName(s);
+}
+function addWords(s, t) { setWords(s, ((s.text || '') + ' ' + t)); }
+function wordsHint(s) {
+  const h = $('#wordshint'); if (!h) return;
+  const len = s.end - s.start;
+  h.textContent = !s.text ? 'Nothing marked: this stretch won’t be a word clip.'
+    : len > 30 ? `This stretch is ${Math.round(len)} s; split it so each piece is under 30 s and holds only its own words.`
+    : `Exported as a ${Math.round(len)} s training clip with these words.`;
+  h.style.color = s.text && len > 30 ? 'var(--warn, #c60)' : '';
+}
+async function showSentences(s) {
+  const box = $('#sentences'); if (!box) return;
+  const key = $('#fromsec').value;
+  box.innerHTML = '';
+  if (!key) return;
+  const svc = key.split('.')[0];
+  if (!serviceText[svc]) {
+    try { serviceText[svc] = await api('/api/text/' + encodeURIComponent(svc)); } catch (e) { return msg(e.message, true); }
+  }
+  if ($('#fromsec')?.value !== key) return;
+  for (const ln of serviceText[svc].filter(l => l.key === key)) {
+    const p = document.createElement('p'); p.className = 'sent'; p.style.cursor = 'pointer';
+    if (ln.role) { const r = document.createElement('span'); r.className = 'role'; r.textContent = ln.role; p.appendChild(r); }
+    p.appendChild(document.createTextNode(ln.text));
+    p.title = 'Add this sentence to the words sung here';
+    p.onclick = () => { if (!s.part) { s.part = key; s.label = partNames[key]?.en || key; } addWords(s, ln.text); };
+    box.appendChild(p);
+  }
+}
+
 async function act(a) {
   const s = tags.segments[sel]; if (!s) return;
   const t = audio.currentTime;
@@ -335,12 +423,14 @@ async function act(a) {
     case 'e=': s.end = Math.max(t, s.start + 0.1); return upd();
     case 'ps': return seek(s.start, true);
     case 'pe': return seek(Math.max(s.start, s.end - 5), true);
+    case 'clearwords': return setWords(s, '');
     case 'togap':
       tags.segments[sel] = {kind: 'gap', start: s.start, end: s.end, label: ''};
       setDirty(true); return select(sel, false);
     case 'split': {
       if (t <= s.start + 0.5 || t >= s.end - 0.5) return msg('Move the playhead inside this stretch first.', true);
-      const b = {...s, start: t}; s.end = t; tags.segments.splice(sel + 1, 0, b);
+      const b = {...s, start: t}; delete b.text; s.end = t;   // marked words stay with the first piece
+      tags.segments.splice(sel + 1, 0, b);
       setDirty(true); return select(sel, false);
     }
     case 'realign': case 'alignas': {

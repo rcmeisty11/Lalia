@@ -2,7 +2,7 @@
 """Tag a liturgy recording automatically: which service, where each part is, word timings.
 
 Usage:
-  tools/.venv/bin/python tools/tag_service.py ~/LaliaData/work/<recording>      # a fetched submission
+  tools/.venv/bin/python tools/tag_service.py ~/Lalia/LaliaData/work/<recording>      # a fetched submission
   tools/.venv/bin/python tools/tag_service.py ~/Downloads/liturgy.mp3            # any audio file
   tools/.venv/bin/python tools/tag_service.py --all                              # everything not yet tagged
 
@@ -29,7 +29,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lalia_align as LA  # noqa: E402
 
-HOME = Path.home() / "LaliaData"
+HOME = Path(__file__).resolve().parents[2] / "LaliaData"
 WORK = HOME / "work"
 SERVICES = ["chrysostom", "basil", "presanctified", "vespers", "orthros"]
 COMBOS = ["orthros+chrysostom", "orthros+basil"]

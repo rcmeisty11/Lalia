@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Forks to check</title>
+<style>
+:root{--bg:#faf8f4;--card:#fff;--ink:#23201b;--dim:#716a5e;--line:#ddd6c9;--acc:#8a2b2b;--soft:#f3ebe0}
+@media(prefers-color-scheme:dark){:root{--bg:#191714;--card:#23201c;--ink:#eee8dd;--dim:#a69d8e;--line:#3b362f;--acc:#e09a86;--soft:#312b25}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 150px}h1{font-size:20px;margin:0 0 12px}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;text-align:left}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}#tabs [aria-pressed=true]{border-color:var(--acc);color:var(--acc);font-weight:600}
+.dim{color:var(--dim);font-size:14px}h2{font-size:22px;line-height:1.3;margin:4px 0}h3{font-size:15px;margin:20px 0 8px}
+.play{display:flex;gap:12px;width:100%;margin-bottom:8px;align-items:baseline}.play b{white-space:nowrap}.play.on{border-color:var(--acc);background:var(--soft)}
+.play span{overflow-wrap:anywhere}.opts{display:grid;gap:8px}.opts button{display:flex;gap:10px}.opts .on{border-color:var(--acc);background:var(--soft);font-weight:600}
+.opts em{margin-left:auto;font-style:normal;font-weight:400}kbd{color:var(--dim);font:14px ui-monospace,monospace}
+input{font:inherit;width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit}
+nav{display:flex;gap:8px;margin-top:16px}#err{color:var(--acc)}
+footer{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px}
+footer div{max-width:760px;margin:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}audio{flex:1 1 260px;height:36px}
+</style></head><body><main><h1>Where services differ</h1><div id="tabs"></div><div id="err" role="alert"></div><section id="card">Reading the services…</section></main>
+<footer><div><audio id="a" controls preload="none"></audio><button data-s="-10">−10 s</button><button data-s="10">+10 s</button><button data-s="60">+1 min</button><button id="rate">1×</button></div></footer>
+<script>
+const Q=[["catechumens","Catechumens"],["antiphons","Antiphons / Typika"],["koinonikon","Communion hymn"],["sermon","Sermon"]];
+const HELP={catechumens:"Catechumens: «Εὔξασθε, οἱ κατηχούμενοι, τῷ Κυρίῳ». Faithful: «Ὅσοι πιστοί, ἔτι καὶ ἔτι…».",
+antiphons:"Antiphons: «Ταῖς πρεσβείαις τῆς Θεοτόκου». Typika: «Εὐλόγει, ἡ ψυχή μου, τὸν Κύριον», «Αἴνει, ἡ ψυχή μου», «Μακάριοι οἱ πτωχοὶ τῷ πνεύματι».",
+koinonikon:"The slow hymn while the clergy take communion, after «Εἷς Ἅγιος, εἷς Κύριος».",sermon:"These are only stretches with little of the service’s text in them, so they may be announcements or chant."};
+let items=[],ans={},q="catechumens",i=0,src=null;const $=x=>document.querySelector(x),A=$("#a");
+const el=(t,p={},...c)=>{const e=document.createElement(t);for(const k in p)k in e?e[k]=p[k]:e.setAttribute(k,p[k]);e.append(...c.filter(x=>x!=null));return e};
+const time=t=>{t=Math.max(0,Math.round(t));return (t>=3600?Math.floor(t/3600)+":"+String(Math.floor(t%3600/60)).padStart(2,"0"):Math.floor(t/60))+":"+String(t%60).padStart(2,"0")};
+const list=()=>items.map(s=>({s,x:s.spots.find(y=>y.id===q)})).sort((a,b)=>a.x.sure-b.x.sure);
+const got=(s,id=q)=>(ans[s.rec]||{})[id]||{},done=(s,id)=>got(s,id).answer!=null;
+function play(s,p,b){document.querySelectorAll(".play").forEach(e=>e.classList.remove("on"));b&&b.classList.add("on");
+ const go=()=>{A.currentTime=p.t;A.play().catch(()=>{})};if(src!==s.n){src=s.n;A.src="/audio/"+s.n;A.playbackRate=rate;A.addEventListener("loadedmetadata",()=>{A.playbackRate=rate;go()},{once:true});A.load()}else go()}
+async function save(s,x,answer,note){try{const r=await fetch("/answer",{method:"POST",body:JSON.stringify({rec:s.rec,id:x.id,answer,note,guess:x.guess})});if(!r.ok)throw 0;
+ (ans[s.rec]??={})[x.id]={answer,note};$("#err").textContent="";return true}catch{$("#err").textContent="That didn’t save. Is forks.py still running?";return false}}
+function move(d){A.pause();const n=list().length;i=Math.min(n-1,Math.max(0,i+d));draw();scrollTo(0,0)}
+function next(){const l=list();for(let k=1;k<=l.length;k++){const j=(i+k)%l.length;if(!done(l[j].s,q)){A.pause();i=j;draw();scrollTo(0,0);return}}draw()}
+function draw(){$("#tabs").replaceChildren(...Q.map(([id,n])=>el("button",{ariaPressed:String(id===q),onclick(){A.pause();q=id;const k=list().findIndex(y=>!done(y.s,id));i=Math.max(0,k);draw()}},`${n} ${items.filter(s=>done(s,id)).length}/${items.length}`)));
+ const {s,x}=list()[i],g=got(s),note=el("input",{value:g.note||"",placeholder:"Note (optional)",ariaLabel:"Note",onchange(){save(s,x,got(s).answer??null,note.value)}});
+ const pick=async o=>{if(await save(s,x,o,note.value))next()};
+ $("#card").replaceChildren(el("div",{className:"dim"},`${i+1} of ${items.length} · ${s.service==="basil"?"St Basil":"St John Chrysostom"} · ${s.hand?"tagged by hand":"tagged by machine"} · ${time(s.duration)}`),el("div",{lang:"el"},s.title),el("h2",{},x.ask),el("div",{className:"dim"},HELP[q]),
+ el("h3",{},"Listen"),...x.plays.map(p=>{const b=el("button",{className:"play",onclick(){play(s,p,b)}},el("b",{},"▶ "+time(p.t)),el("span",{},p.label,el("br"),el("span",{className:"dim",lang:"el"},p.heard?p.heard.slice(0,170):"(nothing recognised here)")));return b}),
+ el("div",{className:"dim"},x.why),el("h3",{},"Your answer"),el("div",{className:"opts"},...[...x.options,"Can’t tell"].map((o,k)=>el("button",{className:g.answer===o?"on":"",onclick(){pick(o)}},el("kbd",{},k+1),o,o===x.guess?el("em",{className:"dim"},x.sure?"Lalia’s guess":"Lalia’s guess, unsure"):null))),
+ el("h3",{},"Note"),note,el("nav",{},el("button",{onclick(){move(-1)}},"← Back"),el("button",{onclick(){move(1)}},"Skip →")))}
+let rate=1;$("#rate").onclick=()=>{rate=rate===1?1.5:rate===1.5?2:1;A.playbackRate=rate;$("#rate").textContent=rate+"×"};
+document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{A.currentTime+=+b.dataset.s});
+addEventListener("keydown",e=>{if(e.target.tagName==="INPUT"||e.metaKey||e.ctrlKey||e.altKey||!items.length)return;const o=document.querySelectorAll(".opts button")[+e.key-1];
+ if(/^[1-9]$/.test(e.key)&&o)o.click();else if(e.key===" "&&e.target.tagName!=="BUTTON"){e.preventDefault();src===null||A.paused&&src!==list()[i].s.n?document.querySelector(".play")?.click():A.paused?A.play():A.pause()}else if(e.key==="ArrowLeft"&&e.target!==A)move(-1);else if(e.key==="ArrowRight"&&e.target!==A)move(1)});
+fetch("/items").then(r=>r.json()).then(d=>{items=d.items;ans=d.answers;const k=list().findIndex(y=>!done(y.s,q));i=Math.max(0,k);draw()}).catch(()=>{$("#err").textContent="Couldn’t load the services. Is forks.py running?"});
+</script></body></html>

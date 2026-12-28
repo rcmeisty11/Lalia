@@ -8,13 +8,35 @@ An iPhone/iPad app (SwiftUI, iOS 17+) where every Greek word is tappable. Tappin
 
 It also includes **five Orthodox services** (St. John Chrysostom, St. Basil, Presanctified Gifts, Great Vespers, Orthros) and lets you attach **chant recordings** to any liturgy section or NT chapter.
 
+- **Texts of the day:** Today's Liturgy puts the day's hymns and readings in their places (2026 and 2027 calendars).
+- **Live tab:** listens to a service and follows along in the text, on the phone itself. See *Live* below.
+
+**Status (28 Dec 2026):** version 1.0, build 5 was uploaded to App Store Connect for TestFlight. It is not on the App Store. What's been tried, measured and planned is in `tools/MODEL_NOTES.md`; start there.
+
+## Setting up a fresh copy
+
+The speech model (615 MB) is not in git, and the project won't build without it:
+
+```sh
+mkdir -p Lalia/Resources/WhisperModel
+cp -R ~/Lalia/LaliaData/models/small-2/coreml/small-2/ Lalia/Resources/WhisperModel/
+cp Config/Secrets.example.xcconfig Config/Secrets.xcconfig   # then fill it in, or leave the values empty
+xcodegen generate
+```
+
+Also kept out of git: `Config/Secrets.xcconfig`, the recordings in `liturgyaudio/`, and everything in `~/Lalia/LaliaData/` (models, tagged services, backups). Back those up separately.
+
 ## Project layout
 
 ```
 project.yml                 XcodeGen spec: run `xcodegen generate` after editing
 Lalia/
   App/ Model/ Audio/ Views/ Swift sources
+  Live/                     listening and following (Live tab)
   Resources/Data/           generated JSON (NT, lexicon, liturgy). Don't hand-edit
+  Resources/Data/days/      hymns and readings of the day, by calendar
+  Resources/Data/live/      usual lengths and order of the parts, learned from tagged services
+  Resources/WhisperModel/   the speech model (not in git)
   Resources/Chants/         bundled chant recordings (see README.txt inside)
   Resources/Assets.xcassets app icon (placeholder) + accent color
   Info.plist, PrivacyInfo.xcprivacy
@@ -22,8 +44,27 @@ tools/
   build_nt.py               MorphGNT + Dodson → Resources/Data/nt/*.json, lexicon.json
   build_liturgy.py          tools/liturgy/*.lit → Resources/Data/liturgy.json
   liturgy/*.lit             the liturgical texts (plain text; edit these)
+  texts/                    builds the texts of the day
+  MODEL_NOTES.md            speech model and Live tab: results, decisions, next steps
+  upload-worker/            Cloudflare server that receives testers' recordings
+  parish-relay/             Cloudflare server for parish mode (not deployed)
 data-raw/                   downloaded sources (SBLGNT/MorphGNT, Dodson, LXX psalms)
 ```
+
+## Live: following a service
+
+The Live tab listens through the microphone and marks the place in the text. Audio is processed on the phone and nothing is downloaded. It combines:
+
+1. **Words** (`LiveListener`, `LiveTracker`): a Whisper small model trained on tagged services writes down what it hears, and the tracker matches that to the text.
+2. **Line fitting** (`LineFitter`): every 6 seconds it asks which of up to 48 likely lines best fits the last 10 seconds of sound. A clear winner sets the place, even when the words came out garbled.
+3. **Timing** (`LiveSession`, `LiveTiming`): the usual order and length of the parts keep the text moving through long chant.
+
+After each install or update, the first start takes about a minute on an iPhone 16 while iOS prepares the model; later starts take a second or two.
+
+- **Keep Live listening for training** (Settings, off by default) saves what was heard as a recording on the phone. Only record where that's welcome.
+- **Parish mode** lets one phone lead and others follow (`tools/parish-relay/README.md`). It stays hidden until `LALIA_PARISH_URL` is set.
+
+**To change the model:** train (`tools/train_lora.py`), convert (`tools/to_coreml.py`), make its line-fitting part (`tools/fit_coreml.py`), replace the contents of `Lalia/Resources/WhisperModel/`, and make a new build. Test with `tools/swift_replay.py` first.
 
 ## Parts with more than one form
 
@@ -59,13 +100,15 @@ The older **Record and Sync to Text…** item in each part's waveform menu is st
 
 ## Tagging recordings on the Mac
 
-Everything lives in `~/LaliaData/`. Setup once:
+Everything lives in `~/Lalia/LaliaData/`. Setup once:
 
 ```sh
 /opt/homebrew/bin/python3.11 -m venv tools/.venv
 tools/.venv/bin/pip install torch transformers soundfile scipy uroman numba
 brew install rclone && rclone config      # an R2 remote named "r2" (only for app uploads)
 ```
+
+The upload server only receives recordings. It doesn't offer the speech model for download.
 
 Then, whenever recordings come in:
 
@@ -74,12 +117,12 @@ tools/.venv/bin/python tools/fetch_uploads.py   # download, prepare, and tag aut
 tools/.venv/bin/python tools/review.py          # check and approve in the browser
 ```
 
-1. **`fetch_uploads.py`** copies what testers sent from R2, and takes anything you drop into `~/LaliaData/inbox/` (any audio file, or an app export .zip). Each recording becomes `~/LaliaData/work/<id>/`.
+1. **`fetch_uploads.py`** copies what testers sent from R2, and takes anything you drop into `~/Lalia/LaliaData/inbox/` (any audio file, or an app export .zip). Each recording becomes `~/Lalia/LaliaData/work/<id>/`.
 2. **`tag_service.py`** (run by fetch, or by hand on any audio file) works out which service it is, where each part starts and ends, and when each word is sung. It allows for parts that were left out, sermons and hymns of the day that aren't in the app's text, and recordings that start or stop partway.
 3. **`review.py`** opens a page on this Mac. Parts it's unsure of are flagged. Listen with the words highlighting, fix starts and ends, name stretches outside the text (sermon, hymn of the day, tone), re-align a part, then **Approve & Export**.
-4. **`export_dataset.py`** (run by Approve) writes to `~/LaliaData/dataset/`: one training clip per sentence plus `all.jsonl`, the labeled stretches outside the text, and for each part an `.m4a` + `.timing.json` ready for `Lalia/Resources/Chants/` (bundle these only with the chanters' permission).
+4. **`export_dataset.py`** (run by Approve) writes to `~/Lalia/LaliaData/dataset/`: one training clip per sentence plus `all.jsonl`, the labeled stretches outside the text, and for each part an `.m4a` + `.timing.json` ready for `Lalia/Resources/Chants/` (bundle these only with the chanters' permission).
 
-**Recordings that are each one known part** (e.g. `liturgyaudio/`, one hymn per file): tag them with `tag_service.py --service chrysostom <files>`, then run `tools/.venv/bin/python tools/label_parts.py liturgyaudio/parts.json`. The parts file says which part each file is. Recited parts (`"mode": "aligned"`) keep their word timings. Drawn-out chant (`"mode": "whole"`) is labeled as a whole part with no word timings, because the aligner can't follow melisma: tested, wrong text scored as well as right text. Approve exports every such recording as 30 s windows labeled with the part, in `~/LaliaData/dataset/parts.jsonl`.
+**Recordings that are each one known part** (e.g. `liturgyaudio/`, one hymn per file): tag them with `tag_service.py --service chrysostom <files>`, then run `tools/.venv/bin/python tools/label_parts.py liturgyaudio/parts.json`. The parts file says which part each file is. Recited parts (`"mode": "aligned"`) keep their word timings. Drawn-out chant (`"mode": "whole"`) is labeled as a whole part with no word timings, because the aligner can't follow melisma: tested, wrong text scored as well as right text. Approve exports every such recording as 30 s windows labeled with the part, in `~/Lalia/LaliaData/dataset/parts.jsonl`.
 
 For NT readings, `tools/align_nt.py <audio> --book 4 --chapter 1` does the same for one chapter. Readers using modern Greek pronunciation are the default; add `--pron classical` for Erasmian.
 
@@ -99,15 +142,17 @@ Each mark stores the word's text as well as its number, so a sync still lines up
 ## Shipping to the App Store
 
 1. **Sign in:** Xcode › Settings › Accounts › add your Apple ID (the one with the developer membership).
-2. **Set identity:** in `project.yml`, set `DEVELOPMENT_TEAM` to your Team ID and change `PRODUCT_BUNDLE_IDENTIFIER` from `com.example.lalia` to something you own (e.g. `com.yourname.lalia`). Then run `xcodegen generate`. You can also set both in Xcode › target › Signing & Capabilities.
-3. **Create the app record:** in [App Store Connect](https://appstoreconnect.apple.com), go to My Apps › + › New App with the same bundle ID. The name "Lalia" may be taken; pick another if needed and change `CFBundleDisplayName` in `Info.plist`.
-4. **Archive and upload:** in Xcode, choose *Any iOS Device*, then Product › Archive › Distribute App › App Store Connect.
+2. **Raise the build number:** `CURRENT_PROJECT_VERSION` in `project.yml` (every upload needs a new one), then run `xcodegen generate`. The team and the bundle ID (`com.randallmeister.lalia`) are already set there.
+3. **Check** that `Lalia/Resources/WhisperModel/` is there, and try a Release build on a phone.
+4. **Archive and upload:** in Xcode, choose *Any iOS Device*, then Product › Archive › Distribute App › App Store Connect. The app is about 640 MB installed.
 5. **In App Store Connect, before review:**
    - Screenshots (6.9" iPhone, plus 13" iPad since the app supports iPad).
    - Privacy policy URL. App Privacy: **Audio Data, collected, not linked to the user, not used for tracking, purpose App Functionality**. It applies only to recordings testers choose to send. If the App Store build ships without an upload URL, nothing leaves the device and you can answer **Data Not Collected** (then remove the AudioData entry from `PrivacyInfo.xcprivacy`).
    - Age rating questionnaire, category (Reference or Education), price.
    - Export compliance is already answered in Info.plist (no non-exempt encryption).
-6. **TestFlight first** to try it on your own phone, then Submit for Review.
+6. **TestFlight first,** then Submit for Review. Testers outside the team need Apple's beta review.
+
+**Before inviting outside testers or releasing:** get permission from AGES Initiatives for the texts of the day, consider the rights in the recordings the model was trained on, proofread the service texts, and try older iPhones (only an iPhone 16 has been tested).
 
 ## Licensing (for the credits screen and store listing)
 
@@ -118,11 +163,13 @@ Each mark stores the word's text as well as its number, so a sync still lines up
 | Glosses | Dodson Greek Lexicon | CC0 |
 | Psalms | Rahlfs LXX via Greek Wikisource | public domain |
 | Liturgical texts | traditional texts, transcribed for this project | public domain text |
+| Texts of the day | AGES Initiatives Greek library (`gr_GR_cog`) | **no license stated; permission needed** (credited in-app) |
 
 ## Known limitations
 
-- **Proofread the liturgical texts against a printed Ἱερατικόν/Ὡρολόγιον before release.** They were transcribed for this project, not copied from a licensed edition. They cover the fixed, audible parts of each service; the hymns that change daily are marked with red rubrics.
+- **Proofread the liturgical texts against a printed Ἱερατικόν/Ὡρολόγιον before release.** They were transcribed for this project, not copied from a licensed edition. They cover the fixed, audible parts of each service; the hymns that change daily are marked with red rubrics there, and filled in by Today's Liturgy.
 - The weekday Communion Hymns (`koinonika` in `common.lit`) were typed in, not copied from a licensed Ἱερατικόν. Check them especially.
+- Live still loses its place at times, most often in long chant and in echoing churches. Battery use hasn't been measured.
 - Psalms use Rahlfs' Septuagint text, which differs slightly from the Psalter used in church.
 - About 6% of NT lemmas, mostly proper names, have no English gloss.
 - Liturgy words get a gloss only when the same form occurs in the NT.

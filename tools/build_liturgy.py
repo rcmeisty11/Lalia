@@ -11,6 +11,7 @@ Markup (one item per line):
                                                        the first label in the file is the default)
   @alt slot | Greek name | English name                name a slot (inside a service, before its sections)
   D: / P: / C: / L: / R:   Deacon, Priest, Choir, People, Reader
+  Q: text                  the priest's prayer, often said silently (shown smaller; "q": 1 in the block)
   D>: text                 petition, followed by  C: Κύριε, ἐλέησον.
   !: text                  rubric (English, not spoken)
   @use name                insert macro defined in common.lit (%% name ... %%end)
@@ -120,9 +121,11 @@ def main(raw, src, out):
             return load_psalm(raw, int(arg[0]), ROLES[arg[1]] if len(arg) > 1 else "reader")
         if line.startswith("@nt "):
             return load_nt(raw, line[4:].strip())
-        m = re.match(r"([DPCLR!])(>?):\s*(.+)", line)
+        m = re.match(r"([DPCLRQ!])(>?):\s*(.+)", line)
         if not m:
             raise SystemExit(f"cannot parse: {line!r}")
+        if m.group(1) == "Q":
+            return [{"r": "priest", "t": nfc(m.group(3).strip()), "q": 1}]
         blocks = [{"r": ROLES[m.group(1)], "t": nfc(m.group(3).strip())}]
         if m.group(2):
             blocks.append({"r": "choir", "t": "Κύριε, ἐλέησον."})

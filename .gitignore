@@ -3,11 +3,16 @@ build/
 xcuserdata/
 .DS_Store
 tools/.venv/
+tools/.venv-coreml/
 __pycache__/
 .wrangler/
 # Local secrets (upload token): see Config/Secrets.example.xcconfig
 Config/Secrets.xcconfig
 # Recordings that aren't ours to publish; parts.json and the link list stay
 liturgyaudio/*.mp3
+liturgyaudio/hold/*.mp3
+liturgyaudio/teacher/*.mp3
 # Leftover duplicate of the generated project
 Lalia 2.xcodeproj/
+# The speech model (small-2, about 615 MB): copy it from LaliaData/models/small-2/coreml/small-2
+Lalia/Resources/WhisperModel/

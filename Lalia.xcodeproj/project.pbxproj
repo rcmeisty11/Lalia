@@ -7,37 +7,59 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0159AAC2219C65F2E21F0789 /* LiveText.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5909DA2580FBE483BA24211 /* LiveText.swift */; };
+		03E7E801EF452B029283CC56 /* LiveListener.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA9BD77F538682594967877C /* LiveListener.swift */; };
+		072E22D42CCE251D3640067F /* DayService.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB2A8B7A1A624692665B6DAD /* DayService.swift */; };
 		0E857D1C18021465666CCCCC /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 3D409F18874C7CE2D1A683BF /* PrivacyInfo.xcprivacy */; };
+		15DD0507ADA441ABBDE664B5 /* LiveView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D83D6FBB3684084F1036038D /* LiveView.swift */; };
+		18C578CF4B4CFAF6FEF3ABDA /* WhisperModel in Resources */ = {isa = PBXBuildFile; fileRef = 24428AFDC03B7C53D0FFF577 /* WhisperModel */; };
 		3471F73AA36BA5576CC0A9F1 /* LaliaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 014B0D78E2550E5AE43D7F03 /* LaliaApp.swift */; };
 		467846B25B4A45238FBAB287 /* Data in Resources */ = {isa = PBXBuildFile; fileRef = 7E1258F888568FB0D5DE9B5A /* Data */; };
 		469E418E7E37C164CE492739 /* Chants in Resources */ = {isa = PBXBuildFile; fileRef = 84BDF8A07F5BF302667467A4 /* Chants */; };
 		47D8CEB0C89BA5B7BFC21B7D /* Library.swift in Sources */ = {isa = PBXBuildFile; fileRef = F68B96AF5B368FECBE3F8EE5 /* Library.swift */; };
 		4CF9B4CDBA68CE2167362658 /* wrangler-account.json in Resources */ = {isa = PBXBuildFile; fileRef = 277842508BF5B9030BD9B19F /* wrangler-account.json */; };
+		5191E6E9A56F50C4320717C4 /* LiveSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8C3FED0FF4A433C75A2AC84 /* LiveSession.swift */; };
 		5D2DD721DCD7527B35F6468D /* SpeechController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99419C2E2C2F6555E1C44058 /* SpeechController.swift */; };
 		85B378A1B10E904B52D08401 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E11129D3321C3103517F535 /* SettingsView.swift */; };
 		8851B38399D636D957193EF6 /* NewTestamentViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BD932F39C3E3E07E3E6A8C7 /* NewTestamentViews.swift */; };
 		9283E57E0E8D8F6736FD1969 /* GreekText.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3D90AEEE730D3B84B42963B /* GreekText.swift */; };
 		96F155E37D0708FB2E4982F0 /* RecorderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE78B20DE467ACD2A9EDC515 /* RecorderView.swift */; };
+		978631EFAB67BFB8499EC7F2 /* LiveTiming.swift in Sources */ = {isa = PBXBuildFile; fileRef = E571090534838216FD5ADD43 /* LiveTiming.swift */; };
 		A82FEFD66783CB80B46D9E6C /* FieldRecordingViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82D5C1F55D95A9BB379FD971 /* FieldRecordingViews.swift */; };
 		A9D9C5764F5577C06CCDAF02 /* FieldRecording.swift in Sources */ = {isa = PBXBuildFile; fileRef = B64CB2BC10E11CAF1DC3833B /* FieldRecording.swift */; };
 		A9E7616D6F59B846A82E7129 /* ChantPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BE36DBD03A6B79BEB749BD6 /* ChantPlayer.swift */; };
 		B283DC93927940621F31B7EB /* LiturgyViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B514B80E5C458B14E6CC7F84 /* LiturgyViews.swift */; };
+		B396B86D165D700013E062E0 /* LiveCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D986DC9808D90E216FCE587 /* LiveCapture.swift */; };
+		B888FCF5A43EB188B82D975A /* LiturgyStartViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFD7DAA63ACF12C9E3D53177 /* LiturgyStartViews.swift */; };
 		C2B5A626D0E61F5CC7E3D605 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97DAB2EC663CC2A4F66F32D6 /* Assets.xcassets */; };
+		C32AAAB014525ED48A353AD9 /* ParishLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD1D06B42539704556040AAB /* ParishLink.swift */; };
 		C4185F6D1357E03FE8833970 /* SyncEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B731B7D22BBCDBD17B7CE57E /* SyncEditorView.swift */; };
 		CC11F67DF485E2E7286AD65B /* ChantRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05E775AF562922D665DD7EB9 /* ChantRecorder.swift */; };
+		CD9B0C9797FE608F689D4145 /* LiturgyClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0509EFA4659790E599C27EFA /* LiturgyClock.swift */; };
+		D35B92A38632D48A4C17B52C /* WhisperKit in Frameworks */ = {isa = PBXBuildFile; productRef = 714E0A6398A57FCF1E158916 /* WhisperKit */; };
 		DD53939607CE5A918CD4A9B0 /* GreekParagraph.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90087C917526A1835340B775 /* GreekParagraph.swift */; };
+		E0338EA7A06FE1972FF9D3E5 /* LiveTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4177A546E16D6E1D3C8E243E /* LiveTracker.swift */; };
+		E10091C49A58582BC5206582 /* LineFitter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7957EF1206FC42C28D722AB4 /* LineFitter.swift */; };
 		EA94D988EC5A7C6AA90C7F6D /* ChantTiming.swift in Sources */ = {isa = PBXBuildFile; fileRef = 803EF62E03D6A9086609A2A8 /* ChantTiming.swift */; };
+		EF2AE60F9DB3E6A22E97366B /* DayServiceViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07B39C6E752C6D4003C18D72 /* DayServiceViews.swift */; };
 		EFB42CEA0D1ECC64F4758609 /* FieldRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB9CC52AA640CC0ED1220E18 /* FieldRecorder.swift */; };
+		FEB39C3D11A8C8D6EF2E1C34 /* WhisperBenchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D88E649340E0F44D6CA27D4F /* WhisperBenchView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		014B0D78E2550E5AE43D7F03 /* LaliaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaliaApp.swift; sourceTree = "<group>"; };
+		0509EFA4659790E599C27EFA /* LiturgyClock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiturgyClock.swift; sourceTree = "<group>"; };
 		05E775AF562922D665DD7EB9 /* ChantRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChantRecorder.swift; sourceTree = "<group>"; };
+		07B39C6E752C6D4003C18D72 /* DayServiceViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayServiceViews.swift; sourceTree = "<group>"; };
+		24428AFDC03B7C53D0FFF577 /* WhisperModel */ = {isa = PBXFileReference; lastKnownFileType = folder; name = WhisperModel; path = Lalia/Resources/WhisperModel; sourceTree = SOURCE_ROOT; };
 		277842508BF5B9030BD9B19F /* wrangler-account.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "wrangler-account.json"; sourceTree = "<group>"; };
 		2E11129D3321C3103517F535 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		3713256339BC2C6C0AE7FEF3 /* Lalia.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Lalia.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3D409F18874C7CE2D1A683BF /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		4177A546E16D6E1D3C8E243E /* LiveTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveTracker.swift; sourceTree = "<group>"; };
 		4BD932F39C3E3E07E3E6A8C7 /* NewTestamentViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewTestamentViews.swift; sourceTree = "<group>"; };
+		6D986DC9808D90E216FCE587 /* LiveCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveCapture.swift; sourceTree = "<group>"; };
+		7957EF1206FC42C28D722AB4 /* LineFitter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LineFitter.swift; sourceTree = "<group>"; };
 		7E1258F888568FB0D5DE9B5A /* Data */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Data; path = Lalia/Resources/Data; sourceTree = SOURCE_ROOT; };
 		803EF62E03D6A9086609A2A8 /* ChantTiming.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChantTiming.swift; sourceTree = "<group>"; };
 		82D5C1F55D95A9BB379FD971 /* FieldRecordingViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FieldRecordingViews.swift; sourceTree = "<group>"; };
@@ -47,15 +69,35 @@
 		90087C917526A1835340B775 /* GreekParagraph.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GreekParagraph.swift; sourceTree = "<group>"; };
 		97DAB2EC663CC2A4F66F32D6 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		99419C2E2C2F6555E1C44058 /* SpeechController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechController.swift; sourceTree = "<group>"; };
+		AFD7DAA63ACF12C9E3D53177 /* LiturgyStartViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiturgyStartViews.swift; sourceTree = "<group>"; };
 		B514B80E5C458B14E6CC7F84 /* LiturgyViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiturgyViews.swift; sourceTree = "<group>"; };
 		B64CB2BC10E11CAF1DC3833B /* FieldRecording.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FieldRecording.swift; sourceTree = "<group>"; };
 		B731B7D22BBCDBD17B7CE57E /* SyncEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncEditorView.swift; sourceTree = "<group>"; };
 		BC17A143820976C444CD4823 /* Lalia.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Lalia.xcconfig; sourceTree = "<group>"; };
+		C5909DA2580FBE483BA24211 /* LiveText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveText.swift; sourceTree = "<group>"; };
+		CB2A8B7A1A624692665B6DAD /* DayService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayService.swift; sourceTree = "<group>"; };
 		D3D90AEEE730D3B84B42963B /* GreekText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GreekText.swift; sourceTree = "<group>"; };
+		D83D6FBB3684084F1036038D /* LiveView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveView.swift; sourceTree = "<group>"; };
+		D88E649340E0F44D6CA27D4F /* WhisperBenchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhisperBenchView.swift; sourceTree = "<group>"; };
+		E571090534838216FD5ADD43 /* LiveTiming.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveTiming.swift; sourceTree = "<group>"; };
+		EA9BD77F538682594967877C /* LiveListener.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveListener.swift; sourceTree = "<group>"; };
 		EE78B20DE467ACD2A9EDC515 /* RecorderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecorderView.swift; sourceTree = "<group>"; };
 		F68B96AF5B368FECBE3F8EE5 /* Library.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Library.swift; sourceTree = "<group>"; };
+		F8C3FED0FF4A433C75A2AC84 /* LiveSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveSession.swift; sourceTree = "<group>"; };
 		FB9CC52AA640CC0ED1220E18 /* FieldRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FieldRecorder.swift; sourceTree = "<group>"; };
+		FD1D06B42539704556040AAB /* ParishLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParishLink.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		EBEF26B079309E71653517C9 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D35B92A38632D48A4C17B52C /* WhisperKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		06362FEC14D9A80A2D8B566C /* Products */ = {
@@ -74,6 +116,7 @@
 				24E592BFA11769985E708BEA /* .wrangler */,
 				E55007B40C62FDDBE3362143 /* App */,
 				C8C2522D6171DBC39E265F76 /* Audio */,
+				E9343BD894082A0325C07EAF /* Live */,
 				702EABEBA76259E8957FBE55 /* Model */,
 				320CAAEFC957247A323FA444 /* Resources */,
 				CFF7F5A002FDE8031CACF8A8 /* Views */,
@@ -95,6 +138,7 @@
 				97DAB2EC663CC2A4F66F32D6 /* Assets.xcassets */,
 				84BDF8A07F5BF302667467A4 /* Chants */,
 				7E1258F888568FB0D5DE9B5A /* Data */,
+				24428AFDC03B7C53D0FFF577 /* WhisperModel */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -110,6 +154,7 @@
 		702EABEBA76259E8957FBE55 /* Model */ = {
 			isa = PBXGroup;
 			children = (
+				CB2A8B7A1A624692665B6DAD /* DayService.swift */,
 				B64CB2BC10E11CAF1DC3833B /* FieldRecording.swift */,
 				D3D90AEEE730D3B84B42963B /* GreekText.swift */,
 				F68B96AF5B368FECBE3F8EE5 /* Library.swift */,
@@ -140,13 +185,17 @@
 		CFF7F5A002FDE8031CACF8A8 /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				07B39C6E752C6D4003C18D72 /* DayServiceViews.swift */,
 				82D5C1F55D95A9BB379FD971 /* FieldRecordingViews.swift */,
 				90087C917526A1835340B775 /* GreekParagraph.swift */,
+				AFD7DAA63ACF12C9E3D53177 /* LiturgyStartViews.swift */,
 				B514B80E5C458B14E6CC7F84 /* LiturgyViews.swift */,
+				D83D6FBB3684084F1036038D /* LiveView.swift */,
 				4BD932F39C3E3E07E3E6A8C7 /* NewTestamentViews.swift */,
 				EE78B20DE467ACD2A9EDC515 /* RecorderView.swift */,
 				2E11129D3321C3103517F535 /* SettingsView.swift */,
 				B731B7D22BBCDBD17B7CE57E /* SyncEditorView.swift */,
+				D88E649340E0F44D6CA27D4F /* WhisperBenchView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -157,6 +206,22 @@
 				014B0D78E2550E5AE43D7F03 /* LaliaApp.swift */,
 			);
 			path = App;
+			sourceTree = "<group>";
+		};
+		E9343BD894082A0325C07EAF /* Live */ = {
+			isa = PBXGroup;
+			children = (
+				7957EF1206FC42C28D722AB4 /* LineFitter.swift */,
+				0509EFA4659790E599C27EFA /* LiturgyClock.swift */,
+				6D986DC9808D90E216FCE587 /* LiveCapture.swift */,
+				EA9BD77F538682594967877C /* LiveListener.swift */,
+				F8C3FED0FF4A433C75A2AC84 /* LiveSession.swift */,
+				C5909DA2580FBE483BA24211 /* LiveText.swift */,
+				E571090534838216FD5ADD43 /* LiveTiming.swift */,
+				4177A546E16D6E1D3C8E243E /* LiveTracker.swift */,
+				FD1D06B42539704556040AAB /* ParishLink.swift */,
+			);
+			path = Live;
 			sourceTree = "<group>";
 		};
 		F469AC89A1B15695F5E5DC40 = {
@@ -177,6 +242,7 @@
 			buildPhases = (
 				2640F94F880D5A2AEE3DAEE9 /* Sources */,
 				230F5FE996B3E8314FE50689 /* Resources */,
+				EBEF26B079309E71653517C9 /* Frameworks */,
 			);
 			buildRules = (
 			);
@@ -184,6 +250,7 @@
 			);
 			name = Lalia;
 			packageProductDependencies = (
+				714E0A6398A57FCF1E158916 /* WhisperKit */,
 			);
 			productName = Lalia;
 			productReference = 3713256339BC2C6C0AE7FEF3 /* Lalia.app */;
@@ -213,6 +280,9 @@
 			);
 			mainGroup = F469AC89A1B15695F5E5DC40;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				60FE8D6DA6C5891BE328EBD6 /* XCRemoteSwiftPackageReference "WhisperKit" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 06362FEC14D9A80A2D8B566C /* Products */;
 			projectDirPath = "";
@@ -232,6 +302,7 @@
 				469E418E7E37C164CE492739 /* Chants in Resources */,
 				467846B25B4A45238FBAB287 /* Data in Resources */,
 				0E857D1C18021465666CCCCC /* PrivacyInfo.xcprivacy in Resources */,
+				18C578CF4B4CFAF6FEF3ABDA /* WhisperModel in Resources */,
 				4CF9B4CDBA68CE2167362658 /* wrangler-account.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -246,6 +317,8 @@
 				A9E7616D6F59B846A82E7129 /* ChantPlayer.swift in Sources */,
 				CC11F67DF485E2E7286AD65B /* ChantRecorder.swift in Sources */,
 				EA94D988EC5A7C6AA90C7F6D /* ChantTiming.swift in Sources */,
+				072E22D42CCE251D3640067F /* DayService.swift in Sources */,
+				EF2AE60F9DB3E6A22E97366B /* DayServiceViews.swift in Sources */,
 				EFB42CEA0D1ECC64F4758609 /* FieldRecorder.swift in Sources */,
 				A9D9C5764F5577C06CCDAF02 /* FieldRecording.swift in Sources */,
 				A82FEFD66783CB80B46D9E6C /* FieldRecordingViews.swift in Sources */,
@@ -253,12 +326,24 @@
 				9283E57E0E8D8F6736FD1969 /* GreekText.swift in Sources */,
 				3471F73AA36BA5576CC0A9F1 /* LaliaApp.swift in Sources */,
 				47D8CEB0C89BA5B7BFC21B7D /* Library.swift in Sources */,
+				E10091C49A58582BC5206582 /* LineFitter.swift in Sources */,
+				CD9B0C9797FE608F689D4145 /* LiturgyClock.swift in Sources */,
+				B888FCF5A43EB188B82D975A /* LiturgyStartViews.swift in Sources */,
 				B283DC93927940621F31B7EB /* LiturgyViews.swift in Sources */,
+				B396B86D165D700013E062E0 /* LiveCapture.swift in Sources */,
+				03E7E801EF452B029283CC56 /* LiveListener.swift in Sources */,
+				5191E6E9A56F50C4320717C4 /* LiveSession.swift in Sources */,
+				0159AAC2219C65F2E21F0789 /* LiveText.swift in Sources */,
+				978631EFAB67BFB8499EC7F2 /* LiveTiming.swift in Sources */,
+				E0338EA7A06FE1972FF9D3E5 /* LiveTracker.swift in Sources */,
+				15DD0507ADA441ABBDE664B5 /* LiveView.swift in Sources */,
 				8851B38399D636D957193EF6 /* NewTestamentViews.swift in Sources */,
+				C32AAAB014525ED48A353AD9 /* ParishLink.swift in Sources */,
 				96F155E37D0708FB2E4982F0 /* RecorderView.swift in Sources */,
 				85B378A1B10E904B52D08401 /* SettingsView.swift in Sources */,
 				5D2DD721DCD7527B35F6468D /* SpeechController.swift in Sources */,
 				C4185F6D1357E03FE8833970 /* SyncEditorView.swift in Sources */,
+				FEB39C3D11A8C8D6EF2E1C34 /* WhisperBenchView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -320,7 +405,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 9GQ93K325T;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -379,7 +464,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 9GQ93K325T;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -454,6 +539,25 @@
 			defaultConfigurationName = Debug;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		60FE8D6DA6C5891BE328EBD6 /* XCRemoteSwiftPackageReference "WhisperKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/argmaxinc/WhisperKit";
+			requirement = {
+				kind = exactVersion;
+				version = 1.1.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		714E0A6398A57FCF1E158916 /* WhisperKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 60FE8D6DA6C5891BE328EBD6 /* XCRemoteSwiftPackageReference "WhisperKit" */;
+			productName = WhisperKit;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 8BC32238D74C54B2E6DF89B5 /* Project object */;
 }

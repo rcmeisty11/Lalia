@@ -240,6 +240,7 @@ class Line:
     role: str = ""
     block: int = 0           # which block (paragraph) of the passage
     label: str = ""          # verse number etc.
+    quiet: bool = False      # a priest's prayer often said silently: may well not be heard
 
 
 def service_lines(service_id, liturgy=None):
@@ -260,9 +261,9 @@ def service_lines(service_id, liturgy=None):
                 cur.append((wi, w))
                 wi += 1
                 if ends_sentence(w):
-                    lines.append(Line(key, cur, blk["r"], b)); cur = []
+                    lines.append(Line(key, cur, blk["r"], b, quiet=bool(blk.get("q")))); cur = []
             if cur:
-                lines.append(Line(key, cur, blk["r"], b))
+                lines.append(Line(key, cur, blk["r"], b, quiet=bool(blk.get("q"))))
     return lines
 
 

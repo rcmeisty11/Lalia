@@ -69,6 +69,7 @@ struct FieldRecording: Codable, Identifiable, Hashable {
 
     /// What to call it in the list.
     @MainActor var title: String {
+        if source == "live" { return "Live: " + (serviceInfo?.en ?? "service") }
         if !parts.isEmpty { return parts.map(\.title).joined(separator: ", ") }
         if let s = serviceInfo { return s.en }
         if let n = originalName { return (n as NSString).deletingPathExtension }
@@ -388,6 +389,13 @@ final class FieldUploader {
                     store.update(id, edited: false) { $0.uploadedFiles.append(name) }
                 }
                 progress[id] = Double(k + 1) / Double(files.count + 1)
+            }
+            // Live listening: what the phone heard and where it could and couldn't follow (LiveCapture)
+            let live = store.folder(for: id).appendingPathComponent("live.json")
+            if FileManager.default.fileExists(atPath: live.path),
+               store.recording(id)?.uploadedFiles.contains("live.json") != true {
+                try await put(live, name: "live.json", type: "application/json", id: id, base: base)
+                store.update(id, edited: false) { $0.uploadedFiles.append("live.json") }
             }
             guard let manifest = await store.manifest(for: id) else { return }
             let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("\(id)-info.json")

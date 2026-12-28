@@ -16,7 +16,7 @@ of its file name), which part it is and whether to keep word timings:
                   timings there are noise. The file becomes one labeled stretch on the review page.
 
 Either way tags.json gets a "part" field, and Approve exports the recording as 30-second windows
-labeled with the part (~/LaliaData/dataset/parts.jsonl) for a model that follows the service.
+labeled with the part (~/Lalia/LaliaData/dataset/parts.jsonl) for a model that follows the service.
 Approved recordings are left alone unless --force is given.
 """
 import argparse
@@ -29,7 +29,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lalia_align as LA  # noqa: E402
 
-WORK = Path.home() / "LaliaData" / "work"
+WORK = Path(__file__).resolve().parents[2] / "LaliaData" / "work"
 
 
 def nfc(s):

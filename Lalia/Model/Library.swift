@@ -89,6 +89,9 @@ enum Role: String, Codable {
 struct LiturgyBlock: Codable {
     let r: Role
     let t: String
+    /// 1 for a priest's prayer that is often said silently (shown smaller, and labeled so).
+    var q: Int? = nil
+    var quiet: Bool { q == 1 }
 }
 
 struct LiturgySection: Codable, Identifiable, Hashable {
@@ -162,7 +165,7 @@ final class LiturgyChoices {
 
 /// A liturgy section flattened into tappable words, with per-block sentence ranges.
 struct FlatSection {
-    struct Paragraph { let role: Role; let text: String; let range: Range<Int> }
+    struct Paragraph { let role: Role; let text: String; let range: Range<Int>; var quiet = false }
     let words: [String]
     let paragraphs: [Paragraph]
     let sentences: [Range<Int>]
@@ -183,7 +186,7 @@ struct FlatSection {
                 }
             }
             if sentStart < words.count { sents.append(sentStart..<words.count) }
-            paras.append(Paragraph(role: b.r, text: b.t, range: start..<words.count))
+            paras.append(Paragraph(role: b.r, text: b.t, range: start..<words.count, quiet: b.quiet))
         }
         self.words = words; self.paragraphs = paras; self.sentences = sents
     }

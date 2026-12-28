@@ -4,18 +4,34 @@ struct SectionRef: Hashable { let service: String; let section: String }
 
 struct ServiceListView: View {
     var body: some View {
-        List(Library.shared.services) { s in
-            NavigationLink(value: s) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(s.gr).font(.system(.body, design: .serif))
-                    Text(s.en).font(.subheadline.weight(.medium))
-                    Text(s.about).font(.caption).foregroundStyle(.secondary)
+        List {
+            Section {
+                NavigationLink(value: DayRef(date: .now)) {
+                    Label {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Today's Liturgy").font(.headline)
+                            Text("What is sung today, where it comes from, and what changes")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                    } icon: { Image(systemName: "calendar") }
                 }
-                .padding(.vertical, 4)
+            }
+            Section("Services") {
+                ForEach(Library.shared.services) { s in
+                    NavigationLink(value: s) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(s.gr).font(.system(.body, design: .serif))
+                            Text(s.en).font(.subheadline.weight(.medium))
+                            Text(s.about).font(.caption).foregroundStyle(.secondary)
+                        }
+                        .padding(.vertical, 4)
+                    }
+                }
             }
         }
         .navigationTitle("Λειτουργικά")
         .navigationDestination(for: Service.self) { ServiceView(service: $0) }
+        .navigationDestination(for: DayRef.self) { DayServiceView(date: $0.date) }
         .navigationDestination(for: SectionRef.self) { SectionReaderView(ref: $0) }
     }
 }
@@ -183,8 +199,9 @@ struct SectionReaderView: View {
                 .foregroundStyle(.red.opacity(0.8))   // rubrics are traditionally printed in red
         } else {
             VStack(alignment: .leading, spacing: 3) {
-                if showRoles {
-                    Text(p.role.greekLabel + "  ·  " + p.role.englishLabel)
+                if showRoles || p.quiet {
+                    Text(p.quiet ? "Ὁ Ἱερεύς  ·  Priest · often said silently"
+                                 : p.role.greekLabel + "  ·  " + p.role.englishLabel)
                         .font(.caption2.weight(.semibold)).textCase(.uppercase)
                         .foregroundStyle(.secondary)
                 }
@@ -192,10 +209,15 @@ struct SectionReaderView: View {
                     words: p.range.map { ($0, flat.words[$0]) },
                     selected: sel.flatMap { p.range.contains($0) ? $0 : nil },
                     speaking: clip(spk, to: p.range),
-                    fontSize: fontSize,
+                    fontSize: p.quiet ? fontSize * 0.85 : fontSize,
                     onTap: { i in tap(i, flat) }
                 )
                 .equatable()
+                .opacity(p.quiet ? 0.75 : 1)
+            }
+            .padding(.leading, p.quiet ? 10 : 0)
+            .overlay(alignment: .leading) {
+                if p.quiet { Rectangle().fill(.secondary.opacity(0.3)).frame(width: 2) }
             }
         }
     }

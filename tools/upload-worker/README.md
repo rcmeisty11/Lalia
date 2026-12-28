@@ -29,7 +29,7 @@ still works: testers use **Export as File…** and AirDrop or email you the .zip
 
 ```sh
 # rclone, with an R2 remote configured (R2 › Manage API tokens)
-rclone sync r2:lalia-recordings ~/LaliaData/submissions
+rclone sync r2:lalia-recordings ~/Lalia/LaliaData/submissions
 ```
 
 Each recording is a folder `<testerID>/<recordingID>/` with `chunk-NNN.m4a` files and

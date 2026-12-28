@@ -1,0 +1,679 @@
+{
+ "slots": {
+  "antiphons": {
+   "gr": "Τὰ Ἀντίφωνα",
+   "en": "The Antiphons",
+   "about": "Three psalm sets with refrains. Most days use «Ταῖς πρεσβείαις»; Great Feasts of the Lord have their own psalm verses; many monasteries sing the Typika and Beatitudes instead."
+  },
+  "eisodikon": {
+   "gr": "Τὸ Εἰσοδικόν",
+   "en": "Entrance Verse",
+   "about": "Sung as the Gospel is carried in. Its refrain changes: Sundays, weekdays and feasts differ."
+  },
+  "apolytikia": {
+   "gr": "Τὰ Ἀπολυτίκια",
+   "en": "Apolytikia",
+   "about": "The hymns of the day: on Sundays the Resurrection hymn of the week's tone, then the saint or feast of the day, then the hymn of the church's patron."
+  },
+  "kontakion": {
+   "gr": "Τὸ Κοντάκιον",
+   "en": "Kontakion",
+   "about": "One kontakion closes the hymns: the feast's or the season's when there is one."
+  },
+  "trisagion": {
+   "gr": "Ὁ Τρισάγιος Ὕμνος",
+   "en": "The Trisagion Hymn",
+   "about": "«Ἅγιος ὁ Θεός» on most days; baptismal feasts and Cross feasts replace it."
+  },
+  "prokeimenon": {
+   "gr": "Τὸ Προκείμενον",
+   "en": "Prokeimenon",
+   "about": "A psalm verse before the Epistle: on Sundays by the tone of the week, on feasts their own."
+  },
+  "epistle": {
+   "gr": "Ὁ Ἀπόστολος",
+   "en": "The Epistle",
+   "about": "From Acts or the Epistles. A yearly cycle counted from Pascha, unless a feast has its own."
+  },
+  "alleluia": {
+   "gr": "Τὸ Ἀλληλουϊάριον",
+   "en": "Alleluia Verses",
+   "about": "Psalm verses sung with Alleluia before the Gospel; by tone or by feast."
+  },
+  "gospel": {
+   "gr": "Τὸ Εὐαγγέλιον",
+   "en": "The Gospel",
+   "about": "Matthew from Pentecost to mid-September, then Luke (the 'Lukan jump'), Mark in Lent, John at Pascha, unless a feast has its own."
+  },
+  "theotokion": {
+   "gr": "Ἄξιόν ἐστιν",
+   "en": "Hymn to the Theotokos",
+   "about": "«Ἄξιόν ἐστιν» on most days; a Great Feast and its afterfeast replace it with the feast's own."
+  },
+  "koinonikon": {
+   "gr": "Τὸ Κοινωνικόν",
+   "en": "Communion Hymn",
+   "about": "«Αἰνεῖτε» on Sundays, a hymn for each weekday, or the feast's own."
+  },
+  "ve.kathisma": {
+   "gr": "Μακάριος ἀνήρ",
+   "en": "“Blessed is the man”",
+   "about": "Saturday evening: the first stasis of the Psalter, with Alleluia."
+  },
+  "ve.stichera": {
+   "gr": "Στιχηρὰ τοῦ Κύριε ἐκέκραξα",
+   "en": "Stichera at “Lord, I have cried”",
+   "about": "Hymns sung between the last verses of the evening psalms: from the Octoechos (the tone of the week) and the Menaion (the saint), or only the feast's."
+  },
+  "ve.sticglory": {
+   "gr": "Δόξα… Καὶ νῦν…",
+   "en": "Glory… Both now…",
+   "about": "The saint's or feast's doxastikon, then a hymn to the Theotokos: on Saturday evening the Dogmatikon of the tone."
+  },
+  "ve.prokeimenon": {
+   "gr": "Προκείμενον τῆς ἡμέρας",
+   "en": "Evening prokeimenon",
+   "about": "A psalm verse that changes with the evening of the week."
+  },
+  "ve.aposticha": {
+   "gr": "Τὰ Ἀπόστιχα",
+   "en": "Aposticha",
+   "about": "Hymns with psalm verses near the end of Vespers."
+  },
+  "ve.aposglory": {
+   "gr": "Δόξα… Καὶ νῦν…",
+   "en": "Glory… Both now…",
+   "about": "The doxastikon of the aposticha and its theotokion."
+  },
+  "ve.apolytikia": {
+   "gr": "Τὰ Ἀπολυτίκια",
+   "en": "Apolytikia",
+   "about": "On Saturday evening the Resurrection hymn of the tone, the saint's and a theotokion; on other evenings the saint's and «Θεοτόκε Παρθένε»; on a Great Feast only the feast's."
+  },
+  "or.apolytikia": {
+   "gr": "Τὰ Ἀπολυτίκια",
+   "en": "Apolytikia",
+   "about": "After «Θεὸς Κύριος»: the hymns of the day."
+  },
+  "or.kathismata": {
+   "gr": "Τὰ Καθίσματα",
+   "en": "Sessional hymns",
+   "about": "Hymns after each reading from the Psalter: on Sunday the Resurrection ones of the tone."
+  },
+  "or.hypakoe": {
+   "gr": "Ἡ Ὑπακοή",
+   "en": "Hypakoe",
+   "about": "A short hymn of the tone on Sundays."
+  },
+  "or.anavathmoi": {
+   "gr": "Οἱ Ἀναβαθμοί",
+   "en": "Anabathmoi",
+   "about": "The Songs of Ascent of the tone, in three antiphons."
+  },
+  "or.prokeimenon": {
+   "gr": "Προκείμενον",
+   "en": "Prokeimenon",
+   "about": "Before the Gospel: by the tone on Sundays."
+  },
+  "or.gospel": {
+   "gr": "Τὸ Ἑωθινὸν Εὐαγγέλιον",
+   "en": "Orthros Gospel",
+   "about": "On Sundays one of the eleven Resurrection Gospels in turn; on feasts the feast's own."
+  },
+  "or.postgospel": {
+   "gr": "Μετὰ τὸν Νʹ Ψαλμόν",
+   "en": "After Psalm 50",
+   "about": "«Ταῖς τῶν Ἀποστόλων πρεσβείαις…» and «Ἀναστὰς ὁ Ἰησοῦς» on Sundays; a feast's own hymns."
+  },
+  "or.kontakion": {
+   "gr": "Κοντάκιον καὶ Οἶκος",
+   "en": "Kontakion and Oikos",
+   "about": "After the sixth ode of the canon."
+  },
+  "or.exaposteilaria": {
+   "gr": "Τὰ Ἐξαποστειλάρια",
+   "en": "Exaposteilaria",
+   "about": "After the canon: on Sundays the one of the week's Eothinon Gospel, then the saint's."
+  },
+  "or.lauds": {
+   "gr": "Στιχηρὰ τῶν Αἴνων",
+   "en": "Stichera at the Praises",
+   "about": "Hymns sung between the last verses of Psalms 148–150."
+  },
+  "or.laudsglory": {
+   "gr": "Δόξα… Καὶ νῦν…",
+   "en": "Glory… Both now…",
+   "about": "On Sundays the Eothinon doxastikon and «Ὑπερευλογημένη ὑπάρχεις»."
+  },
+  "or.troparion": {
+   "gr": "Τροπάριον μετὰ τὴν Δοξολογίαν",
+   "en": "Troparion after the Doxology",
+   "about": "«Σήμερον σωτηρία» in the odd tones, «Ἀναστὰς ἐκ τοῦ μνήματος» in the even."
+  }
+ },
+ "services": {
+  "chrysostom": {
+   "service": "chrysostom",
+   "parts": [
+    {
+     "section": "opening"
+    },
+    {
+     "section": "great-litany"
+    },
+    {
+     "slot": "antiphons"
+    },
+    {
+     "section": "entrance",
+     "items": [
+      {
+       "blocks": [
+        0,
+        1
+       ]
+      },
+      {
+       "slot": "eisodikon"
+      },
+      {
+       "slot": "apolytikia"
+      },
+      {
+       "slot": "kontakion"
+      },
+      {
+       "blocks": [
+        10,
+        16
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "trisagion"
+    },
+    {
+     "section": "readings",
+     "items": [
+      {
+       "blocks": [
+        0,
+        1
+       ]
+      },
+      {
+       "slot": "prokeimenon"
+      },
+      {
+       "blocks": [
+        2,
+        3
+       ]
+      },
+      {
+       "blocks": [
+        4,
+        5
+       ]
+      },
+      {
+       "slot": "epistle"
+      },
+      {
+       "blocks": [
+        5,
+        7
+       ]
+      },
+      {
+       "slot": "alleluia"
+      },
+      {
+       "blocks": [
+        7,
+        14
+       ]
+      },
+      {
+       "slot": "gospel"
+      },
+      {
+       "blocks": [
+        15,
+        16
+       ]
+      }
+     ]
+    },
+    {
+     "section": "fervent-litany"
+    },
+    {
+     "section": "catechumens"
+    },
+    {
+     "section": "faithful"
+    },
+    {
+     "section": "cherubic-hymn"
+    },
+    {
+     "section": "supplication"
+    },
+    {
+     "section": "creed"
+    },
+    {
+     "section": "anaphora",
+     "items": [
+      {
+       "blocks": [
+        0,
+        24
+       ]
+      },
+      {
+       "slot": "theotokion"
+      },
+      {
+       "blocks": [
+        27,
+        36
+       ]
+      }
+     ]
+    },
+    {
+     "section": "lords-prayer"
+    },
+    {
+     "section": "holy-things"
+    },
+    {
+     "slot": "koinonikon"
+    },
+    {
+     "section": "communion"
+    },
+    {
+     "section": "thanksgiving"
+    },
+    {
+     "section": "dismissal"
+    }
+   ]
+  },
+  "basil": {
+   "service": "basil",
+   "parts": [
+    {
+     "section": "opening"
+    },
+    {
+     "section": "great-litany"
+    },
+    {
+     "slot": "antiphons"
+    },
+    {
+     "section": "entrance",
+     "items": [
+      {
+       "blocks": [
+        0,
+        1
+       ]
+      },
+      {
+       "slot": "eisodikon"
+      },
+      {
+       "slot": "apolytikia"
+      },
+      {
+       "slot": "kontakion"
+      },
+      {
+       "blocks": [
+        10,
+        16
+       ]
+      }
+     ]
+    },
+    {
+     "slot": "trisagion"
+    },
+    {
+     "section": "readings",
+     "items": [
+      {
+       "blocks": [
+        0,
+        1
+       ]
+      },
+      {
+       "slot": "prokeimenon"
+      },
+      {
+       "blocks": [
+        2,
+        3
+       ]
+      },
+      {
+       "blocks": [
+        4,
+        5
+       ]
+      },
+      {
+       "slot": "epistle"
+      },
+      {
+       "blocks": [
+        5,
+        7
+       ]
+      },
+      {
+       "slot": "alleluia"
+      },
+      {
+       "blocks": [
+        7,
+        14
+       ]
+      },
+      {
+       "slot": "gospel"
+      },
+      {
+       "blocks": [
+        15,
+        16
+       ]
+      }
+     ]
+    },
+    {
+     "section": "fervent-litany"
+    },
+    {
+     "section": "catechumens"
+    },
+    {
+     "section": "faithful"
+    },
+    {
+     "section": "cherubic-hymn"
+    },
+    {
+     "section": "supplication"
+    },
+    {
+     "section": "creed"
+    },
+    {
+     "section": "anaphora",
+     "items": [
+      {
+       "blocks": [
+        0,
+        19
+       ]
+      },
+      {
+       "slot": "theotokion"
+      },
+      {
+       "blocks": [
+        20,
+        29
+       ]
+      }
+     ]
+    },
+    {
+     "section": "lords-prayer"
+    },
+    {
+     "section": "holy-things"
+    },
+    {
+     "slot": "koinonikon"
+    },
+    {
+     "section": "communion"
+    },
+    {
+     "section": "thanksgiving"
+    },
+    {
+     "section": "dismissal"
+    }
+   ]
+  },
+  "vespers": {
+   "service": "vespers",
+   "parts": [
+    {
+     "section": "opening"
+    },
+    {
+     "section": "psalm-103"
+    },
+    {
+     "section": "great-litany"
+    },
+    {
+     "section": "kathisma",
+     "items": [
+      {
+       "slot": "ve.kathisma"
+      },
+      {
+       "blocks": [
+        1,
+        9
+       ]
+      }
+     ]
+    },
+    {
+     "section": "lord-i-call",
+     "items": [
+      {
+       "blocks": [
+        0,
+        32
+       ]
+      },
+      {
+       "slot": "ve.stichera"
+      },
+      {
+       "slot": "ve.sticglory"
+      }
+     ]
+    },
+    {
+     "section": "entrance"
+    },
+    {
+     "section": "prokeimenon",
+     "items": [
+      {
+       "blocks": [
+        0,
+        1
+       ]
+      },
+      {
+       "slot": "ve.prokeimenon"
+      }
+     ]
+    },
+    {
+     "section": "fervent-litany"
+    },
+    {
+     "section": "vouchsafe"
+    },
+    {
+     "section": "supplication"
+    },
+    {
+     "section": "aposticha",
+     "items": [
+      {
+       "slot": "ve.aposticha"
+      },
+      {
+       "slot": "ve.aposglory"
+      }
+     ]
+    },
+    {
+     "section": "nunc-dimittis"
+    },
+    {
+     "section": "trisagion"
+    },
+    {
+     "section": "apolytikion",
+     "items": [
+      {
+       "slot": "ve.apolytikia"
+      }
+     ]
+    },
+    {
+     "section": "dismissal"
+    }
+   ]
+  },
+  "orthros": {
+   "service": "orthros",
+   "parts": [
+    {
+     "section": "opening"
+    },
+    {
+     "section": "hexapsalmos"
+    },
+    {
+     "section": "great-litany"
+    },
+    {
+     "section": "god-is-the-lord",
+     "items": [
+      {
+       "blocks": [
+        0,
+        7
+       ]
+      },
+      {
+       "slot": "or.apolytikia"
+      },
+      {
+       "slot": "or.kathismata"
+      }
+     ]
+    },
+    {
+     "section": "evlogitaria"
+    },
+    {
+     "section": "gospel",
+     "items": [
+      {
+       "slot": "or.hypakoe"
+      },
+      {
+       "slot": "or.anavathmoi"
+      },
+      {
+       "slot": "or.prokeimenon"
+      },
+      {
+       "blocks": [
+        1,
+        6
+       ]
+      },
+      {
+       "slot": "or.gospel"
+      },
+      {
+       "blocks": [
+        7,
+        8
+       ]
+      }
+     ]
+    },
+    {
+     "section": "having-beheld"
+    },
+    {
+     "section": "psalm-50"
+    },
+    {
+     "slot": "or.postgospel"
+    },
+    {
+     "section": "canon",
+     "items": [
+      {
+       "blocks": [
+        0,
+        1
+       ]
+      },
+      {
+       "slot": "or.kontakion"
+      },
+      {
+       "slot": "or.exaposteilaria"
+      }
+     ]
+    },
+    {
+     "section": "magnificat"
+    },
+    {
+     "section": "praises",
+     "items": [
+      {
+       "blocks": [
+        0,
+        2
+       ]
+      },
+      {
+       "slot": "or.lauds"
+      },
+      {
+       "slot": "or.laudsglory"
+      }
+     ]
+    },
+    {
+     "section": "doxology"
+    },
+    {
+     "section": "apolytikion",
+     "items": [
+      {
+       "slot": "or.troparion"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

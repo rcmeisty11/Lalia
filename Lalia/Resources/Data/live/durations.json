@@ -1,0 +1,106 @@
+{
+ "about": "tools/live_durations.py: median seconds per tagged part; seconds per word by role for the rest",
+ "services": 11,
+ "perWord": {
+  "choir": 0.61,
+  "priest": 1.18,
+  "deacon": 0.68,
+  "people": 0.35,
+  "reader": 1.38,
+  "hymn": 1.18
+ },
+ "parts": {
+  "chrysostom.anaphora": {
+   "seconds": 543,
+   "services": 11,
+   "whole": 624
+  },
+  "chrysostom.antiphons": {
+   "seconds": 206,
+   "services": 8,
+   "whole": 490
+  },
+  "chrysostom.cherubic-hymn": {
+   "seconds": 300,
+   "services": 11,
+   "whole": 628
+  },
+  "chrysostom.communion": {
+   "seconds": 68,
+   "services": 11
+  },
+  "chrysostom.creed": {
+   "seconds": 97,
+   "services": 11,
+   "whole": 101
+  },
+  "chrysostom.dismissal": {
+   "seconds": 194,
+   "services": 11
+  },
+  "chrysostom.entrance": {
+   "seconds": 77,
+   "services": 10
+  },
+  "chrysostom.faithful": {
+   "seconds": 43,
+   "services": 6
+  },
+  "chrysostom.fervent-litany": {
+   "seconds": 69,
+   "services": 8
+  },
+  "chrysostom.great-litany": {
+   "seconds": 263,
+   "services": 11,
+   "whole": 308
+  },
+  "chrysostom.holy-things": {
+   "seconds": 38,
+   "services": 11
+  },
+  "chrysostom.koinonikon": {
+   "seconds": 15,
+   "services": 3
+  },
+  "chrysostom.lords-prayer": {
+   "seconds": 165,
+   "services": 11,
+   "whole": 179
+  },
+  "chrysostom.opening": {
+   "seconds": 25,
+   "services": 10
+  },
+  "chrysostom.readings": {
+   "seconds": 74,
+   "services": 10
+  },
+  "chrysostom.supplication": {
+   "seconds": 259,
+   "services": 10,
+   "whole": 300
+  },
+  "chrysostom.thanksgiving": {
+   "seconds": 67,
+   "services": 11
+  },
+  "chrysostom.trisagion": {
+   "seconds": 204,
+   "services": 11,
+   "whole": 436
+  },
+  "chrysostom.typika-1": {
+   "seconds": 98,
+   "services": 5
+  },
+  "chrysostom.typika-2": {
+   "seconds": 159,
+   "services": 7
+  },
+  "lit.antiphons.weekday-refrain": {
+   "seconds": 41,
+   "services": 3
+  }
+ }
+}

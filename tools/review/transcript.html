@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lalia Transcript</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gentium+Book+Plus:wght@400;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#f7f5f5; --surface:#fff; --raised:#fbfafa; --fg:#221c1e; --muted:#6c6265; --line:#e5dddf;
+  --accent:#8d1b24; --accent-soft:#f4e1e3; --on-accent:#fff;
+  --ok:#2f7d4f; --ok-soft:#e3f1e8; --warn:#b26a00; --warn-soft:#fbeed8; --gap:#c9c1c3; --gray:#a59ca0;
+  --greek:"Gentium Book Plus","Gentium Plus","Times New Roman",serif;
+  --ui:"Inter",-apple-system,system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#141116; --surface:#1d1a20; --raised:#242027; --fg:#ede7e5; --muted:#a3999e; --line:#332e37;
+  --accent:#e8a64d; --accent-soft:#3a2e21; --on-accent:#1a130e;
+  --ok:#6cc08e; --ok-soft:#1e3328; --warn:#f0b45a; --warn-soft:#3a2e1c; --gap:#4a434d; --gray:#6d6570; color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 var(--ui);display:flex;flex-direction:column}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;padding:.7rem 1rem;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{font-weight:600;letter-spacing:.02em}
+.brand span{color:var(--accent)}
+select{background:var(--raised);border:1px solid var(--line);border-radius:6px;padding:.3rem .5rem;max-width:100%}
+.pill{font-size:.75rem;font-weight:600;padding:.15rem .55rem;border-radius:999px;background:var(--raised);border:1px solid var(--line);color:var(--muted)}
+.pill.approved{color:var(--ok);border-color:var(--ok)}
+.pill.reviewing{color:var(--warn);border-color:var(--warn)}
+.spacer{flex:1}
+.btn{border:1px solid var(--line);background:var(--raised);border-radius:6px;padding:.35rem .75rem}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.btn.small{padding:.15rem .5rem;font-size:.8rem}
+.btn:disabled{opacity:.45;cursor:default}
+#msg{font-size:.85rem;color:var(--muted);min-width:0}
+#msg.err{color:#c0392b}
+.player{display:flex;align-items:center;gap:.6rem;padding:.6rem 1rem;background:var(--surface);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.play{width:2.4rem;height:2.4rem;border-radius:50%;border:0;background:var(--accent);color:var(--on-accent);display:grid;place-items:center}
+.play svg{width:1rem;height:1rem;fill:currentColor}
+.time{font-variant-numeric:tabular-nums;color:var(--muted);min-width:9.5rem}
+.hint{font-size:.78rem;color:var(--muted)}
+kbd{font:.75rem var(--ui);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 .3rem;background:var(--raised);color:var(--fg)}
+.track{position:relative;height:26px;margin:.5rem 1rem;border-radius:6px;background:var(--raised);border:1px solid var(--line);overflow:hidden;cursor:pointer}
+.track i{position:absolute;top:4px;bottom:4px;background:var(--gap);border-radius:2px}
+.track i.found{background:var(--accent)}
+.track .head{position:absolute;top:0;bottom:0;width:2px;background:var(--fg);pointer-events:none}
+main{flex:1;display:grid;grid-template-columns:1fr 1.15fr;min-height:0;border-top:1px solid var(--line)}
+@media (max-width:900px){main{grid-template-columns:1fr}}
+.col{overflow:auto;min-width:0;padding-bottom:6rem}
+.col + .col{border-left:1px solid var(--line);background:var(--surface)}
+.colhead{position:sticky;top:0;z-index:3;background:var(--bg);padding:.6rem 1rem;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.col + .col .colhead{background:var(--surface)}
+.colhead h2{font-size:.85rem;margin:0 .4rem 0 0;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+/* left: what was heard */
+.ln{display:grid;grid-template-columns:3.6rem 1fr auto;gap:.1rem .5rem;padding:.45rem 1rem;border-bottom:1px solid var(--line);align-items:start}
+.ln .t{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.8rem;padding-top:.3rem;cursor:pointer;background:none;border:0;text-align:left}
+.ln .t:hover{color:var(--accent)}
+.ln .tx{font-family:var(--greek);font-size:1.15rem;line-height:1.5;padding:.1rem .3rem;border-radius:4px;min-height:1.6em;outline:none;border:1px solid transparent}
+.ln .tx:focus{border-color:var(--accent);background:var(--surface)}
+.ln .tx:empty::before{content:"Type what is sung…";color:var(--muted);font-family:var(--ui);font-size:.85rem}
+.ln .x{opacity:0;border:0;background:none;color:var(--muted);font-size:1rem;padding:.2rem .4rem}
+.ln:hover .x,.ln.sel .x{opacity:1}
+.ln .m{grid-column:2 / 4;font-size:.78rem;color:var(--muted);padding-left:.3rem;display:flex;gap:.4rem;align-items:baseline;min-width:0}
+.ln .m .mt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.ln .m b{color:var(--ok);font-weight:600}
+.ln .m.weak b{color:var(--warn)}
+.ln .m .btn{opacity:0}
+.ln:hover .m .btn,.ln.sel .m .btn{opacity:1}
+.ln.found{box-shadow:inset 3px 0 0 var(--ok)}
+.ln.sel{background:var(--accent-soft)}
+.ln.now .t{color:var(--accent);font-weight:600}
+.ln .edits{grid-column:2 / 4;display:none;gap:.3rem;flex-wrap:wrap;align-items:center;padding:.3rem 0 0 .3rem}
+.ln.sel .edits{display:flex}
+.ln .edits .v{font-variant-numeric:tabular-nums;font-size:.8rem;min-width:4.5rem}
+/* right: the service text */
+.sec{padding:.9rem 1rem .25rem;font-weight:600;font-size:.85rem;display:flex;flex-wrap:wrap;gap:.2rem .5rem;align-items:baseline;border-top:1px solid var(--line)}
+.sec .n{font-weight:400;color:var(--muted);font-size:.78rem}
+.sec .form{font-weight:500;font-size:.72rem;padding:.05rem .45rem;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.sec .form.sung{color:var(--ok);border-color:var(--ok)}
+.sn{display:grid;grid-template-columns:3.6rem 1fr auto;gap:.5rem;padding:.2rem 1rem;align-items:baseline;border-left:3px solid transparent}
+.sn.tagged{border-left-color:var(--accent)}
+.sn.hl{background:var(--ok-soft)}
+.sn.playing{background:var(--accent-soft)}
+.sn.next{outline:1px dashed var(--warn);outline-offset:-1px}
+.sn .t{font-variant-numeric:tabular-nums;font-size:.8rem;color:var(--accent);cursor:pointer;background:none;border:0;text-align:left;padding:0}
+.sn .g{font-family:var(--greek);font-size:1.12rem;line-height:1.6}
+.offform .sn .g{opacity:.75}
+.sn .acts{display:flex;gap:.3rem}
+.sn .acts .tm{opacity:0}
+.sn:hover .acts .tm,.sn.picked .acts .tm{opacity:1}
+.sn:not(.tagged) .g{cursor:crosshair}
+.sn:not(.tagged):hover{background:var(--warn-soft)}
+.sec .now{margin-left:auto}
+.sec.marked{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+.sec.live{background:var(--accent);color:var(--on-accent)}
+.sec.live .n,.sec.live .form{color:var(--on-accent);border-color:var(--on-accent)}
+.sec .span{font-variant-numeric:tabular-nums;font-weight:600;background:none;border:0;color:inherit;padding:0;cursor:pointer;text-decoration:underline dotted}
+.btn.x{color:#c0392b}
+.flagbox{margin:.5rem 1rem;border:1px solid var(--line);border-radius:8px;background:var(--raised);font-size:.82rem}
+.flagbox summary{cursor:pointer;padding:.45rem .7rem;font-weight:600}
+.flagbox summary .hint{font-weight:400}
+.flagbox ul{list-style:none;margin:0;padding:0 .4rem .4rem;max-height:15rem;overflow:auto}
+.flagbox li{display:flex;flex-wrap:wrap;gap:.35rem;align-items:baseline;padding:.3rem .3rem;border-top:1px solid var(--line)}
+.flagbox li .k{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:0 .35rem;border-radius:4px;background:var(--warn-soft);color:var(--warn)}
+.flagbox li .k.hole{background:var(--accent);color:var(--on-accent)}
+.flagbox li .k.suggest{background:var(--ok-soft);color:var(--ok)}
+.sec .sug{font-weight:500;font-size:.78rem;color:var(--ok);border:1px dashed var(--ok);border-radius:6px;padding:0 .4rem;background:none;cursor:pointer}
+.flagbox li .tt{font-variant-numeric:tabular-nums;background:none;border:0;padding:0;color:var(--accent);text-decoration:underline dotted}
+.flagbox li .m{flex:1;min-width:12rem}
+.track i.flag{background:var(--warn);top:0;bottom:auto;height:4px;opacity:.9}
+.warnbox{margin:.5rem 1rem;padding:.5rem .7rem;border:1px solid var(--warn);border-radius:8px;background:var(--warn-soft);font-size:.82rem}
+.track i.part{background:var(--accent);opacity:.35}
+.sn.picked{background:var(--accent-soft);border-left-color:var(--fg)}
+.sn.drop{outline:2px solid var(--ok);outline-offset:-2px;background:var(--ok-soft)}
+.sn .ed{grid-column:1 / -1;display:grid;gap:.35rem;margin:.3rem 0 .5rem;padding:.55rem .7rem;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-family:var(--ui)}
+.sn .ed .r{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center}
+.sn .ed label{font-size:.78rem;color:var(--muted);min-width:2.6rem}
+.sn .ed .v{font-variant-numeric:tabular-nums;font-weight:600;min-width:4.6rem}
+.sn .ed .v.est{font-weight:400;color:var(--muted)}
+.ln[draggable=true]{cursor:grab}
+.ln.dragging{opacity:.5}
+.wd{color:var(--gray);cursor:crosshair;border-radius:3px;padding:0 .06rem}
+.wd:hover{background:var(--warn-soft);color:var(--fg)}
+.wd.on{color:var(--fg);cursor:pointer}
+.wd.on:hover{background:var(--accent-soft)}
+.wd.est{color:var(--fg);opacity:.7}
+.wd.man{text-decoration:underline 2px var(--accent);text-underline-offset:.25em}
+.wd.open::before,.wd.close::after{color:var(--accent);font-weight:700;font-family:var(--ui)}
+.wd.open::before{content:"[ "}
+.wd.close::after{content:" ]"}
+.sn .rep{font-family:var(--ui);font-size:.68rem;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:0 .4rem;margin-right:.35rem}
+.sn.again{outline:1px dashed var(--accent);outline-offset:-1px;background:var(--accent-soft)}
+.wd.flash{background:var(--ok);color:var(--on-accent)}
+.wd.cur{background:var(--accent);color:var(--on-accent);opacity:1}
+.role{font-family:var(--ui);font-size:.62rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.35rem}
+.legend{display:flex;gap:.7rem;flex-wrap:wrap;font-size:.75rem;color:var(--muted)}
+.legend span{font-family:var(--greek);font-size:.95rem}
+.empty{color:var(--muted);padding:2rem}
+.helpbox{margin:.6rem 1rem;padding:.6rem .8rem;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:.85rem;color:var(--muted)}
+.helpbox b{color:var(--fg)}
+.findbar{flex-basis:100%;position:relative}
+.findbar input{width:100%;box-sizing:border-box;font:inherit;font-size:.9rem;padding:.35rem .6rem;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+#found{position:absolute;left:0;right:0;z-index:5;top:100%;max-height:22rem;overflow:auto;background:var(--raised,var(--surface));border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+#found .fr{display:flex;gap:.5rem;align-items:baseline;padding:.4rem .6rem;border-top:1px solid var(--line);cursor:pointer}
+#found .fr:first-child{border-top:0}
+#found .fr.sel,#found .fr:hover{background:var(--accent-soft)}
+#found .fr .ft{font-size:.7rem;color:var(--muted);white-space:nowrap;min-width:9rem}
+#found .fr .fg{flex:1;font-family:var(--greek)}
+#found .fr .fg b{color:var(--accent)}
+#found .fr .st{font-size:.7rem;color:var(--ok);white-space:nowrap}
+.sn.found{outline:2px solid var(--accent);outline-offset:-2px}
+.helpbox ol{margin:.3rem 0 .3rem 1.2rem;padding:0}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand">Lalia <span>Transcript</span></div>
+  <select id="pick" aria-label="Recording"></select>
+  <span class="pill" id="status">—</span>
+  <span id="summary" class="hint"></span>
+  <div class="spacer"></div>
+  <span id="msg"></span>
+  <a class="hint" id="partslink" href="/">Parts view</a>
+  <button class="btn" id="reopen" hidden>Reopen</button>
+  <button class="btn" id="undo" disabled title="Undo (⌘Z)">↶ Undo</button>
+  <button class="btn" id="redo" disabled title="Redo (⇧⌘Z)">↷ Redo</button>
+  <button class="btn primary" id="approve" disabled>Approve &amp; Export</button>
+</div>
+<div class="player">
+  <button class="play" id="play" aria-label="Play"><svg viewBox="0 0 24 24" id="icon"><path d="M7 4.5v15l12.5-7.5z"/></svg></button>
+  <button class="btn small" id="back5">−5 s</button>
+  <button class="btn small" id="fwd5">+5 s</button>
+  <span class="time" id="time">0:00:00 / 0:00:00</span>
+  <label class="hint" title="Your click comes a moment after you hear the word; this much is taken off">Reaction <select id="lag"><option value="0">0 s</option><option value="0.1">0.1 s</option><option value="0.2" selected>0.2 s</option><option value="0.3">0.3 s</option></select></label>
+  <select id="rate" aria-label="Speed"><option>0.5</option><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option></select>
+  <label class="hint"><input type="checkbox" id="follow" checked> Follow playback</label>
+  <label class="hint" title="Scroll one side and the other follows to the same moment"><input type="checkbox" id="link" checked> Link scrolling</label>
+  <span class="hint"><kbd>Space</kbd> play · <kbd>←</kbd><kbd>→</kbd> 5 s · click the text to tag it <b>now</b></span>
+</div>
+<div class="track" id="track" title="Whole recording: red = tagged text, grey = heard but not matched. Click to jump."></div>
+<div class="helpbox" id="help">
+  <b>Tagging words:</b> while it plays, <b>click each word as you hear it</b>: that word is tagged at that moment (dark words too). Clicking a sentence’s <b>last word</b> closes it <b>]</b> there. Paused, a click on a tagged word plays from it.<br>
+  <b>Refrains and repeats</b> (Trisagion, verses sung again): <b>+ Again</b> beside a tagged sentence adds another copy of it to click through. Order doesn't matter: your tags stay exactly where you put them. Click a sentence you already tagged elsewhere and it becomes a repeat by itself (Shift-click moves it instead).<br>
+  <b>Mixed or out-of-order parts</b> (Typika verses between the regular refrains, a reordered Cherubic Hymn): type a few words in <b>Find text</b> (<kbd>/</kbd>) and press <b>Enter</b> the moment it starts.<br>
+  <b>Undo</b> anything with <kbd>⌘Z</kbd> (redo <kbd>⇧⌘Z</kbd>).<br>
+  <b>Tagging parts:</b> play the recording. When you hear a part begin, click its <b>heading</b> on the right (e.g. “Typika: First Antiphon”) or press its <b>Starts now</b>: it's tagged from that moment until the next tagged part.
+  For more detail, click a <b>grey sentence</b> (or word) the moment it's sung: it starts now.
+  Wrong? <b>✕</b> detaches it; <b>⟳ Now</b> moves it to the playhead. Click a tagged word or time to listen there.
+  <span class="hint">(Also: drag a heard line from the left onto its sentence; <b>Times</b> for exact start and end.)</span>
+  <button class="btn small" id="hidehelp">Got it</button>
+</div>
+<main>
+  <section class="col" id="left">
+    <div class="colhead"><h2>Heard</h2>
+      <button class="btn small" id="addline" title="A new line starting at the playhead">+ Line at playhead</button>
+      <label class="hint"><input type="checkbox" id="onlymiss"> only lines not found</label>
+    </div>
+    <div id="lines"><div class="empty">Loading…</div></div>
+  </section>
+  <section class="col" id="right">
+    <div class="colhead"><h2>Service text</h2><span class="hint" id="cover"></span>
+      <span class="legend"><span style="color:var(--fg)">tagged</span><span style="color:var(--fg);text-decoration:underline 2px var(--accent);text-underline-offset:.25em">your tag</span><span style="color:var(--gray)">not yet</span></span>
+      <span class="spacer"></span><span class="hint" id="unl"></span>
+    <div class="findbar"><input id="find" type="search" autocomplete="off" spellcheck="false"
+        placeholder="Find text in any part, e.g. ταις πρεσβ… · Enter when it starts = tag it now"
+        title="Type a few words of what's being sung (accents don't matter). Click a result to go to it; press Enter, or its Now, the moment it starts to tag it there. Already tagged somewhere else? It becomes a repeat."><div id="found" hidden></div></div></div>
+    
+<div id="warn" class="warnbox" hidden></div>
+    <details id="flags" class="flagbox" open hidden><summary></summary><ul></ul></details>
+    <div id="text"></div>
+  </section>
+</main>
+<audio id="audio" preload="metadata"></audio>
+<script>
+const $ = s => document.querySelector(s);
+const audio = $('#audio');
+let LAG = 0.2;            // seconds between hearing a word and clicking it (the Reaction menu)
+let rec = null, data = null, sel = null, busy = false, nowId = null;
+let flat = [], curEl = null, curRow = null, nextRow = null;
+let overList = false, overText = false;   // don't scroll a column out from under the pointer
+let picked = null;        // the sentence whose times are open for editing (index into data.text)
+let side = 'left';        // which side [ and ] act on: the last one you chose something in
+const quiet = {left: 0, right: 0};        // ignore scroll events we caused ourselves until then
+
+const fmt = t => { t = Math.max(0, Math.floor(t || 0)); return `${Math.floor(t/3600)}:${String(Math.floor(t/60)%60).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`; };
+const short = t => { t = Math.max(0, Math.floor(t || 0)); return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`; };
+const fmtx = t => short(t) + '.' + String(Math.round(((t || 0) % 1) * 10) % 10);
+function msg(text, err) { const m = $('#msg'); m.textContent = text || ''; m.className = err ? 'err' : ''; }
+async function api(path, body) {
+  const r = await fetch(path, body ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)} : {});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+const byId = id => data.lines.find(l => l.id === id);
+const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+
+async function boot() {
+  try { if (localStorage.getItem('lalia.hidehelp2')) $('#help').hidden = true; } catch (e) {}
+  $('#hidehelp').onclick = () => { $('#help').hidden = true; try { localStorage.setItem('lalia.hidehelp2', '1'); } catch (e) {} };
+  const list = (await api('/api/list')).filter(r => r.transcript);
+  const pick = $('#pick');
+  if (!list.length) { pick.innerHTML = '<option>Nothing transcribed yet</option>';
+    $('#lines').innerHTML = '<div class="empty">Run <code>tools/.venv/bin/python tools/transcribe.py &lt;work folder&gt;</code> first.</div>'; return; }
+  pick.innerHTML = list.map(() => '<option></option>').join('');
+  [...pick.options].forEach((o, i) => { o.value = list[i].id; o.textContent = `${list[i].id} · ${fmt(list[i].duration)} · ${list[i].status}`; });
+  pick.onchange = () => load(pick.value);
+  const want = decodeURIComponent(location.hash.slice(1));
+  const id = list.some(r => r.id === want) ? want : list[0].id;
+  pick.value = id;
+  load(id);
+}
+
+async function load(id) {
+  rec = id; location.hash = encodeURIComponent(id); sel = null;
+  $('#partslink').href = '/#' + encodeURIComponent(id);
+  msg('Matching…');
+  try { data = await api('/api/transcript/' + encodeURIComponent(id)); } catch (e) { return msg(e.message, true); }
+  saved = snap(); undoStack.length = redoStack.length = 0; again = null; undoButtons();
+  audio.src = '/audio/' + encodeURIComponent(id);
+  msg(''); render();
+}
+
+function render() {
+  const st = $('#status'); st.textContent = data.status; st.className = 'pill ' + data.status;
+  const approved = data.status === 'approved';
+  $('#approve').disabled = approved; $('#reopen').hidden = !approved;
+  const sung = data.text.filter(x => x.sung !== false);
+  const found = sung.filter(x => x.start != null);
+  $('#summary').textContent = `${Object.keys(data.results).length} of ${data.lines.length} heard lines matched · ${data.anchors.length} words tagged by you`
+    + Object.entries(data.forms || {}).map(([slot, v]) => ` · ${slot}: ${v}`).join('');
+  $('#cover').textContent = `${data.parts.length} part${data.parts.length === 1 ? '' : 's'} started by you · ${found.length} of ${sung.length} sentences tagged`;
+  const ig = data.ignored || [];
+  $('#warn').hidden = !ig.length;
+  if (ig.length) {
+    $('#warn').innerHTML = `<b>${ig.length} of your tags can’t be used:</b> they’re out of order with other tags (the text’s order must match the recording’s). `
+      + ig.map((a, k) => `<span>“${esc(a.text)}” (${esc(a.title)}) at ${fmtx(a.t)} <button class="btn small x" data-ig="${k}">✕ remove</button></span>`).join(' · ');
+    $('#warn').querySelectorAll('[data-ig]').forEach(b => b.onclick = () => {
+      const a = ig[+b.dataset.ig]; data.anchors = data.anchors.filter(x => !(x.key === a.key && x.w === a.w)); save('remove out-of-order tag'); });
+  }
+  $('#unl').innerHTML = data.unlinked.length ? `${data.unlinked.length} link${data.unlinked.length === 1 ? '' : 's'} undone · <a href="#" id="restore">restore all</a>` : '';
+  if (data.unlinked.length) $('#restore').onclick = e => { e.preventDefault(); data.unlinked = []; save('restore undone links'); };
+  renderLines(); renderText(); renderTrack(); renderFlags();
+}
+
+// Places where the matching may have lost track (the server checks after every change).
+const KIND = {hole: 'missing', stray: 'unmatched', weak: 'weak', pace: 'timing', suggest: 'suggested'};
+function renderFlags() {
+  const F = data.flags || [], box = $('#flags');
+  box.hidden = !F.length;
+  if (!F.length) return;
+  const holes = F.filter(f => f.kind === 'hole').length;
+  box.querySelector('summary').innerHTML = `Check these: ${F.length} place${F.length === 1 ? '' : 's'} it may have lost track`
+    + ` <span class="hint">${holes ? `· ${holes} with text missing (try <b>Listen again</b>)` : ''}</span>`;
+  const ul = box.querySelector('ul'); ul.innerHTML = '';
+  F.forEach(f => {
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="k ${f.kind}">${KIND[f.kind]}</span><button class="tt" title="Listen here">${short(f.t0)}–${short(f.t1)}</button><span class="m"></span>`;
+    li.querySelector('.m').textContent = f.msg;
+    li.querySelector('.tt').onclick = () => { seek(f.t0, true); showFlag(f); };
+    const btn = (label, title, fn, cls = '') => { const b = document.createElement('button'); b.className = 'btn small ' + cls; b.textContent = label; b.title = title; b.onclick = fn; li.appendChild(b); };
+    if (f.kind === 'hole') btn('Listen again', 'Transcribe this stretch again, expecting the missing text', () => relistenFlag(f), 'primary');
+    if (f.kind === 'suggest') {
+      btn('▶ Listen', 'Listen from a few seconds before', () => { seek(Math.max(0, f.t0 - 5), true); showPart(f.key); });
+      btn('✓ Accept', 'Yes: this part starts here (fine-tune with ⟳ Now on its heading)', () => acceptSuggestion(f.key), 'primary');
+    }
+    if (f.kind === 'stray') {
+      btn('Show', 'Show the heard line(s) on the left', () => showFlag(f));
+      btn('Delete', 'Not sung / not useful: delete the heard line(s)', () => {
+        data.lines = data.lines.filter(l => !f.lines.includes(l.id)); save('delete unmatched lines'); }, 'x');
+    }
+    if (f.kind === 'weak' || f.kind === 'pace') {
+      btn('Times', 'Check this sentence\'s start and end', () => { pick(f.sentences[0]); showFlag(f); });
+      btn('✕ Detach', 'Wrong: remove this match', () => untag(data.text[f.sentences[0]]), 'x');
+    }
+    ul.appendChild(li);
+  });
+}
+function showPart(key) {
+  scrollInto($('#right'), document.querySelector(`.sec[data-key="${key}"]`), true, .1);
+}
+function acceptSuggestion(key) {
+  const g = (data.suggestions || []).find(g => g.key === key); if (!g) return;
+  data.parts = data.parts.filter(m => m.key !== key);
+  data.parts.push({key, t: g.t});
+  msg(`${g.title} starts at ${fmtx(g.t)}. Fine-tune with ⟳ Now on its heading if needed.`);
+  save('accept suggested part');
+}
+function showFlag(f) {
+  if (f.lines?.length) { select(f.lines[0]); scrollInto($('#left'), document.querySelector(`.ln[data-id="${f.lines[0]}"]`), true); }
+  const i = f.sentences?.[0];
+  if (i != null) scrollInto($('#right'), document.querySelector(`.sn[data-i="${i}"]`), true);
+}
+async function relistenFlag(f) {
+  if (busy) return msg('Wait for the last change to finish.', true);
+  remember('listen again ' + short(f.t0) + '–' + short(f.t1));
+  busy = true;
+  msg(`Listening again to ${short(f.t0)}–${short(f.t1)}, expecting ${f.sentences.length} sentence${f.sentences.length === 1 ? '' : 's'}… (up to a minute)`);
+  try {
+    const keepSel = sel;
+    data = await api(`/api/transcript/${encodeURIComponent(rec)}/relisten`, {t0: f.t0, t1: f.t1, key: f.key});
+    sel = keepSel; saved = snap(); render();
+    const r = data.relistened;
+    msg(r.lines ? `Heard ${r.lines} new line${r.lines === 1 ? '' : 's'} there; matched again.` : 'Still nothing usable heard there: tag it by clicking the text as it is sung.', !r.lines);
+  } catch (e) { msg(e.message, true); }
+  busy = false;
+}
+
+function renderTrack() {
+  const el = $('#track'), D = data.duration;
+  el.innerHTML = data.lines.map(l => `<i style="left:${l.start / D * 100}%;width:${Math.max(.15, (l.end - l.start) / D * 100)}%"></i>`).join('')
+    + data.parts.map(m => `<i class="part" style="left:${m.t / D * 100}%;width:${Math.max(.15, (m.end - m.t) / D * 100)}%"></i>`).join('')
+    + data.text.filter(x => x.start != null).map(x => `<i class="found" style="left:${x.start / D * 100}%;width:${Math.max(.15, (x.end - x.start) / D * 100)}%"></i>`).join('')
+    + (data.flags || []).map(f => `<i class="flag" title="${esc(f.msg)}" style="left:${f.t0 / D * 100}%;width:${Math.max(.3, (f.t1 - f.t0) / D * 100)}%"></i>`).join('')
+    + '<div class="head" id="head"></div>';
+  el.onclick = e => { const r = el.getBoundingClientRect(); seek((e.clientX - r.left) / r.width * D, true); };
+}
+
+// ---- Left: what was heard --------------------------------------------------------------------
+function renderLines() {
+  const box = $('#lines'), keep = $('#left').scrollTop;
+  box.innerHTML = '';
+  const only = $('#onlymiss').checked;
+  for (const l of data.lines) {
+    const res = data.results[l.id];
+    if (only && res && l.id !== sel) continue;
+    const row = document.createElement('div');
+    row.className = 'ln' + (res ? ' found' : '') + (l.id === sel ? ' sel' : '') + (l.id === nowId ? ' now' : '');
+    row.dataset.id = l.id;
+    row.draggable = true;
+    row.ondragstart = e => { if (e.target.closest('.tx')) return e.preventDefault();
+      e.dataTransfer.setData('text/plain', 'lalia-line:' + l.id); e.dataTransfer.effectAllowed = 'link'; row.classList.add('dragging'); };
+    row.ondragend = () => row.classList.remove('dragging');
+    row.innerHTML = `<button class="t" title="Play from here">${short(l.start)}</button><div class="tx" contenteditable="plaintext-only" spellcheck="false"></div>
+      <button class="x" title="Delete this line (not sung, or Whisper's invention)">✕</button><div class="m"></div>
+      <div class="edits"><span class="hint">Start</span><span class="v">${fmtx(l.start)}</span>
+        <button class="btn small" data-a="s-">−0.5</button><button class="btn small" data-a="s+">+0.5</button><button class="btn small" data-a="s=">= playhead</button>
+        <span class="hint" style="margin-left:.6rem">End</span><span class="v">${fmtx(l.end)}</span>
+        <button class="btn small" data-a="e-">−0.5</button><button class="btn small" data-a="e+">+0.5</button><button class="btn small" data-a="e=">= playhead</button>
+        ${l.heard && l.heard !== l.text ? `<span class="hint" style="margin-left:.6rem">Whisper heard: <span class="heard" style="font-family:var(--greek)"></span></span>` : ''}</div>`;
+    const tx = row.querySelector('.tx'); tx.textContent = l.text;
+    if (l.heard && l.heard !== l.text) row.querySelector('.heard').textContent = l.heard;
+    const m = row.querySelector('.m');
+    if (res) {
+      m.className = 'm' + (res.score < 0.75 ? ' weak' : '');
+      m.innerHTML = `<b>${Math.round(res.score * 100)}%</b><span class="mt"></span><button class="btn small" title="This line isn't that text: undo the link (it won't be made again)">Not this</button>`;
+      m.querySelector('.mt').textContent = `${res.title} · ${res.text}`;
+      if (res.manual) { m.querySelector('b').textContent = 'attached'; m.querySelector('.btn').title = 'Detach: remove the times you gave these sentences'; }
+      m.querySelector('.btn').onclick = () => {
+        for (const i of res.sentences) {
+          const x = data.text[i];
+          if (res.manual) { data.anchors = data.anchors.filter(a => !(a.key === x.key && a.w >= x.w0 && a.w <= x.w1));
+                            data.ends = data.ends.filter(e => !(e.key === x.key && e.w >= x.w0 && e.w <= x.w1)); }
+          else data.unlinked.push({key: x.key, w0: x.w0, w1: x.w1, lines: [l.id]});
+        }
+        save(res.manual ? 'detach attached line' : 'not this');
+      };
+    } else m.textContent = l.text ? 'Not found in the service text' : '';
+    row.querySelector('.t').onclick = () => { select(l.id); seek(l.start, true); };
+    tx.onfocus = () => select(l.id);
+    tx.onkeydown = e => {
+      if (e.key === 'Enter') { e.preventDefault(); tx.blur(); }
+      if (e.key === 'Escape') { tx.textContent = l.text; tx.blur(); }
+    };
+    tx.onblur = () => { const v = tx.textContent.replace(/\s+/g, ' ').trim(); if (v !== l.text) { l.text = v; save('edit heard line'); } };
+    row.querySelector('.x').onclick = () => { data.lines = data.lines.filter(x => x !== l); if (sel === l.id) sel = null; save('delete heard line'); };
+    row.querySelectorAll('[data-a]').forEach(b => b.onclick = () => nudge(l, b.dataset.a));
+    row.onclick = e => { if (!e.target.closest('button,.tx')) select(l.id); };
+    box.appendChild(row);
+  }
+  setScroll($('#left'), keep);
+}
+
+function select(id) {
+  side = 'left';
+  if (sel === id) return;
+  sel = id;
+  document.querySelectorAll('.sn .att').forEach(b => b.hidden = sel == null);
+  document.querySelectorAll('.ln').forEach(r => r.classList.toggle('sel', +r.dataset.id === id));
+  document.querySelectorAll('.sn.hl').forEach(r => r.classList.remove('hl'));
+  const res = data.results[id];
+  if (res) {
+    res.sentences.forEach(i => document.querySelector(`.sn[data-i="${i}"]`)?.classList.add('hl'));
+    scrollInto($('#right'), document.querySelector(`.sn[data-i="${res.sentences[0]}"]`), true);
+  }
+}
+
+function nudge(l, a) {
+  const t = audio.currentTime;
+  if (a === 's-') l.start = Math.max(0, l.start - .5);
+  if (a === 's+') l.start = Math.min(l.end - .1, l.start + .5);
+  if (a === 's=') l.start = Math.min(t, l.end - .1);
+  if (a === 'e-') l.end = Math.max(l.start + .1, l.end - .5);
+  if (a === 'e+') l.end = Math.min(data.duration, l.end + .5);
+  if (a === 'e=') l.end = Math.max(t, l.start + .1);
+  l.words = [];
+  save('retime heard line');
+}
+
+$('#addline').onclick = () => {
+  const t = audio.currentTime;
+  const next = data.lines.filter(l => l.start > t + .2).map(l => l.start)[0];
+  const l = {id: Math.max(-1, ...data.lines.map(x => x.id)) + 1, start: +t.toFixed(2),
+             end: +Math.min(next ?? t + 5, t + 8, data.duration).toFixed(2), text: '', heard: '', words: []};
+  data.lines.push(l); data.lines.sort((a, b) => a.start - b.start);
+  sel = l.id; renderLines();
+  document.querySelector(`.ln[data-id="${l.id}"] .tx`)?.focus();
+};
+
+// ---- Right: the service text, word by word ---------------------------------------------------
+function renderText() {
+  const box = $('#text'), keep = $('#right').scrollTop;
+  box.innerHTML = '';
+  flat = []; curEl = curRow = nextRow = null;
+  let i = 0;
+  const T = data.text;
+  while (i < T.length) {
+    let j = i; while (j < T.length && T[j].key === T[i].key) j++;
+    const group = T.slice(i, j);
+    const wrap = document.createElement('div');
+    if (group[0].sung === false) wrap.className = 'offform';
+    const n = group.filter(x => x.start != null).length;
+    const key = group[0].key, mark = data.parts.find(m => m.key === key);
+    const h = document.createElement('div'); h.className = 'sec' + (mark ? ' marked' : ''); h.dataset.key = key;
+    h.innerHTML = `<span></span>${group[0].form ? '<span class="form"></span>' : ''}`
+      + (mark ? `<button class="span" title="Listen from the start of this part">${short(mark.t)}–${short(mark.end)}</button>` : '')
+      + `<span class="n">${n} of ${group.length} sentences tagged</span><span class="now">`
+      + (mark ? '<button class="btn small" data-h="now" title="This part starts at the playhead instead">⟳ Now</button> <button class="btn small x" data-h="x" title="Detach: this part isn\'t there">✕ Detach</button>'
+              : '<button class="btn small primary" data-h="now" title="This part begins at the playhead">Starts now</button>') + '</span>';
+    h.firstChild.textContent = group[0].title;
+    if (group[0].form) { const f = h.querySelector('.form'); f.textContent = group[0].form + (group[0].sung ? ' · sung' : ' · other form'); if (group[0].sung) f.classList.add('sung'); }
+    const sg = !mark && !n && (data.suggestions || []).find(g => g.key === key);
+    if (sg) {
+      const c = document.createElement('button'); c.className = 'sug';
+      c.textContent = `suggested ≈ ${short(sg.t)}`; c.title = `Probably starts about here: ${sg.why}. Click to listen.`;
+      c.onclick = e => { e.stopPropagation(); seek(Math.max(0, sg.t - 5), true); };
+      const ok = document.createElement('button'); ok.className = 'btn small'; ok.textContent = '✓ Accept';
+      ok.title = 'Yes: this part starts at the suggested time';
+      ok.onclick = e => { e.stopPropagation(); acceptSuggestion(key); };
+      h.querySelector('.n').after(c, ok);
+    }
+    h.querySelectorAll('[data-h]').forEach(b => b.onclick = e => { e.stopPropagation(); b.dataset.h === 'x' ? detachPart(key) : startPart(key); });
+    if (mark) h.querySelector('.span').onclick = e => { e.stopPropagation(); seek(mark.t, true); };
+    h.title = mark ? '' : 'Click when this part begins: it starts at the playhead';
+    h.style.cursor = mark ? '' : 'pointer';
+    h.onclick = () => { if (!mark) startPart(key); };
+    wrap.appendChild(h);
+    group.forEach((x, n) => {
+      wrap.appendChild(sentenceRow(x));
+      const nx = group[n + 1];
+      if (again && again.key === x.key && again.w0 === x.w0 && !(nx && nx.w0 === x.w0)) wrap.appendChild(sentenceRow({
+        ...x, i: 'again', occ: again.occ, repeat: 0, start: null, end: null, fe: 0, heard: [],
+        words: x.words.map(w => ({w: w.w, text: w.text, t: null}))}));
+    });
+    box.appendChild(wrap);
+    i = j;
+  }
+  flat.sort((a, b) => a[0] - b[0]);
+  setScroll($('#right'), keep);
+  if (sel != null && data.results[sel]) data.results[sel].sentences.forEach(k => document.querySelector(`.sn[data-i="${k}"]`)?.classList.add('hl'));
+}
+
+function sentenceRow(x) {
+  const r = document.createElement('div');
+  const on = x.start != null;
+  r.className = 'sn' + (on ? ' tagged' : '') + (x.i === picked ? ' picked' : '') + (x.i === 'again' ? ' again' : ''); r.dataset.i = x.i;
+  r.innerHTML = `${on ? '<button class="t" title="Listen">' + short(x.start) + '</button>' : '<span></span>'}<div class="g"></div>
+    <div class="acts"><button class="btn small att" title="Attach the heard line selected on the left to this sentence"${sel == null ? ' hidden' : ''}>Attach line</button>
+      ${on ? '<button class="btn small rs" title="This sentence starts at the playhead">⟳ Now</button><button class="btn small ag" title="Sung again (a refrain or repeat): add another copy to tag">+ Again</button><button class="btn small x dt" title="Detach: remove this sentence\'s times">✕</button>' : ''}
+      ${x.i === 'again' ? '<button class="btn small x dt" title="Cancel this repeat">Cancel</button>' : ''}
+      <button class="btn small tm" title="Exact start and end">Times</button></div>`;
+  const g = r.querySelector('.g');
+  if (x.repeat || x.i === 'again') { const s = document.createElement('span'); s.className = 'rep';
+    s.textContent = x.i === 'again' ? 'again: click its words as they are sung' : `×${x.repeat + 1}`; g.appendChild(s); }
+  if (x.role) { const s = document.createElement('span'); s.className = 'role'; s.textContent = x.role; g.appendChild(s); }
+  x.words.forEach(w => {
+    const sp = document.createElement('span');
+    sp.className = 'wd' + (w.t != null ? ' on' : '') + (w.est ? ' est' : '') + (w.m ? ' man' : '');
+    sp.dataset.w = w.w;
+    sp.textContent = w.text;
+    const isLast = w === x.words[x.words.length - 1];
+    if (w.m && w === x.words[0]) sp.classList.add('open');
+    if (isLast && x.fe) sp.classList.add('close');
+    sp.title = (w.t != null ? `${fmtx(w.t)}${w.m ? ' · your tag' : w.est ? ' · in between your tags' : ' · from the transcript'}. ` : '')
+      + `Playing: click when you hear it to tag it now${isLast ? ' (and close the sentence)' : ''}.` + (w.t != null ? ' Paused: click to listen from here.' : '');
+    sp.onclick = e => {
+      e.stopPropagation();
+      if (audio.paused && w.t != null && !e.altKey) return seek(w.t - .15, true);
+      sp.classList.add('flash');
+      tap(x, w, e.shiftKey);
+    };
+    g.appendChild(sp); g.appendChild(document.createTextNode(' '));
+    if (w.t != null) flat.push([w.t, w.e ?? w.t + .4, sp, r]);
+  });
+  if (on) r.querySelector('.t').onclick = () => { pick(x.i); seek(x.start - .3, true); };
+  r.querySelector('.tm').onclick = () => pick(picked === x.i ? null : x.i);
+  if (on) r.querySelector('.ag').onclick = () => addAgain(x);
+  if (x.i === 'again') r.querySelector('.dt').onclick = () => { again = null; renderText(); };
+  if (on) { r.querySelector('.rs').onclick = () => { setStart(x, now()); save('sentence starts now'); };
+            r.querySelector('.dt').onclick = () => untag(x); }
+  if (!on) g.onclick = e => { if (!e.target.closest('.wd')) tap(x, x.words[0]); };
+  r.querySelector('.att').onclick = () => { const l = sel != null && byId(sel); if (l) attach(l, x); };
+  r.onclick = e => { if (on && !e.target.closest('.wd,button,.ed')) pick(x.i); };
+  r.ondragover = e => { e.preventDefault(); e.dataTransfer.dropEffect = 'link'; r.classList.add('drop'); };
+  r.ondragleave = () => r.classList.remove('drop');
+  r.ondrop = e => {
+    e.preventDefault(); r.classList.remove('drop');
+    const m = /^lalia-line:(\d+)$/.exec(e.dataTransfer.getData('text/plain'));
+    const l = m && byId(+m[1]);
+    if (l) attach(l, x);
+  };
+  if (x.i === picked) r.appendChild(editor(x));
+  return r;
+}
+
+// The timing editor under a sentence: start and end, each nudged or set to the playhead; detach.
+function editor(x) {
+  const ed = document.createElement('div'); ed.className = 'ed';
+  const first = x.words[0], last = x.words[x.words.length - 1];
+  const startMine = data.anchors.some(a => a.key === x.key && a.w === first.w && sameOcc(a, x));
+  const endMine = !!x.fe;
+  ed.innerHTML = `
+    <div class="r"><label>Start</label><span class="v ${x.start != null && !startMine ? 'est' : ''}">${x.start != null ? fmtx(x.start) : '—'}</span>
+      <button class="btn small" data-e="s-">−0.25</button><button class="btn small" data-e="s+">+0.25</button>
+      <button class="btn small" data-e="s=">= playhead <kbd>[</kbd></button>
+      ${x.start != null ? '<button class="btn small" data-e="ps">▶ from start</button>' : ''}</div>
+    <div class="r"><label>End</label><span class="v ${x.end != null && !endMine ? 'est' : ''}">${x.end != null ? fmtx(x.end) : '—'}</span>
+      <button class="btn small" data-e="e-">−0.25</button><button class="btn small" data-e="e+">+0.25</button>
+      <button class="btn small" data-e="e=">= playhead <kbd>]</kbd></button>
+      ${x.end != null ? '<button class="btn small" data-e="pe">▶ last 3 s</button>' : ''}</div>
+    <div class="r">${x.start != null ? '<button class="btn small" data-e="detach" title="Remove all times from this sentence; it won\'t be matched to these heard lines again">Detach</button>' : ''}
+      <span class="hint">${x.start == null ? 'Not tagged yet: set the start (and end) at the playhead, click its words as they’re sung, or drag a heard line here.'
+        : 'Grey times are the program’s guess; black ones are yours.'}</span>
+      <button class="btn small" data-e="close" style="margin-left:auto">Close</button></div>`;
+  ed.querySelectorAll('[data-e]').forEach(b => b.onclick = e => { e.stopPropagation(); edit(x, b.dataset.e); });
+  return ed;
+}
+
+function pick(i) {
+  side = 'right';
+  picked = i;
+  renderText();
+}
+
+function setStart(x, t) {
+  const first = x.words[0];
+  t = Math.max(0, +t.toFixed(2));
+  // tags inside the sentence before the new start no longer make sense
+  data.anchors = data.anchors.filter(a => !(a.key === x.key && sameOcc(a, x) && a.w >= x.w0 && a.w <= x.w1 && (a.w === first.w || a.t < t)));
+  data.anchors.push(withOcc({key: x.key, w: first.w, text: first.text, t}, x));
+  x.start = t; first.t = t; first.m = 1;        // shown at once; the server fills in the rest
+  if (x.end != null && x.end <= t) setEnd(x, t + 2);
+}
+function setEnd(x, t) {
+  const last = x.words[x.words.length - 1];
+  t = Math.max(0, +t.toFixed(2));
+  data.ends = data.ends.filter(e => !(e.key === x.key && e.w === last.w && sameOcc(e, x)));
+  data.ends.push(withOcc({key: x.key, w: last.w, t}, x));
+  x.end = t; x.fe = 1;
+}
+function edit(x, a) {
+  const t = audio.currentTime;
+  if (a === 'close') return pick(null);
+  if (a === 'ps') return seek(x.start, true);
+  if (a === 'pe') return seek(Math.max(x.start ?? 0, x.end - 3), true);
+  if (a === 'detach') return untag(x);
+  if (a === 's-' || a === 's+') { if (x.start == null) return msg('Set the start at the playhead first.', true); setStart(x, x.start + (a === 's+' ? .25 : -.25)); }
+  if (a === 's=') setStart(x, t);
+  if (a === 'e-' || a === 'e+') { if (x.end == null) return msg('Set the end at the playhead first.', true); setEnd(x, x.end + (a === 'e+' ? .25 : -.25)); }
+  if (a === 'e=') { if (x.start == null) return msg('Set the start first.', true); if (t <= x.start) return msg('The end must come after the start.', true); setEnd(x, t); }
+  saveSoon('sentence times ' + a);
+}
+
+// Attach a heard line to a sentence: the sentence starts and ends where the line does.
+function attach(l, x) {
+  data.unlinked = data.unlinked.filter(u => !(u.key === x.key && u.w0 === x.w0 && u.lines.includes(l.id)));
+  setStart(x, l.start);
+  setEnd(x, Math.max(l.end, l.start + .3));
+  picked = x.i;
+  msg(`Attached the line at ${short(l.start)} to “${x.words.slice(0, 4).map(w => w.text).join(' ')}…”`);
+  save('attach line');
+}
+
+// A sentence can be sung more than once (refrains): each time is an "occurrence" (occ 0, 1, 2…).
+const occOf = x => x.occ || 0;
+const sameOcc = (a, x) => (a.occ || 0) === occOf(x);
+const withOcc = (o, x) => occOf(x) ? {...o, occ: occOf(x)} : o;
+let again = null;               // a new, empty repeat of a sentence waiting for your clicks: {key, w0, occ}
+
+// The moment you heard it: a click while playing comes a little after the sound.
+const now = () => Math.max(0, audio.currentTime - (audio.paused ? 0 : LAG));
+
+function addAgain(x) {
+  const occs = data.text.filter(y => y.key === x.key && y.w0 === x.w0).map(occOf);
+  again = {key: x.key, w0: x.w0, occ: Math.max(...occs, 0) + 1};
+  renderText();
+  document.querySelector('.sn.again')?.scrollIntoView({block: 'nearest'});
+  msg('Click the first word when it is sung again.');
+}
+
+// Which time this sentence is being sung, for a click at t. A click inside one of its tagged times
+// corrects that one. If you've already tagged it somewhere else, it's being sung again (a refrain
+// between verses, a part sung out of order): a new repeat, so your earlier tags stay put.
+// Shift-click always corrects the sentence you clicked.
+function occurrenceFor(x, t, force, clicked) {
+  if (x.i === 'again' || force) return x;
+  const all = data.text.filter(y => y.key === x.key && y.w0 === x.w0);
+  const mine = y => y.fe || y.words.some(w => w.m);
+  const lastMine = y => Math.max(y.end ?? y.start, ...y.words.filter(w => w.m).map(w => w.t));
+  // A word before the ones you've tagged, clicked a little before them: you went back to tag the
+  // sentence's beginning (a drawn-out hymn), so it corrects that time, up to a minute earlier.
+  const firstMine = y => Math.min(...y.words.filter(w => w.m).map(w => w.w));
+  const before = y => clicked != null && y.words.some(w => w.m) && clicked.w < firstMine(y) ? 60 : 3;
+  const inside = all.find(y => y.start != null && t >= y.start - before(y) && t <= (y.fe ? y.end + 2 : lastMine(y) + 45));
+  if (inside) return inside;
+  if (!all.some(mine)) return x;                   // only the program's guess: your click moves it
+  const occ = Math.max(...all.map(occOf)) + 1;
+  again = {key: x.key, w0: x.w0, occ};
+  return {...x, i: 'again', occ, start: null, end: null, fe: 0, words: x.words.map(w => ({w: w.w, text: w.text, t: null}))};
+}
+
+function tap(x, w, force) {
+  const t = +now().toFixed(2);
+  const was = x;
+  x = occurrenceFor(x, t, force, w);
+  if (x !== was && x.i === 'again' && was.i !== 'again') msg.keep = msg.repeat = `sung again (×${x.occ + 1}); Shift-click to move the earlier one instead. `;
+  data.anchors = data.anchors.filter(a => !(a.key === x.key && a.w === w.w && sameOcc(a, x)));
+  data.anchors.push(withOcc({key: x.key, w: w.w, text: w.text, t}, x));   // exactly when you clicked
+  const last = x.words[x.words.length - 1];
+  if (w.w === last.w) {                                                 // last word: close the sentence
+    data.ends = data.ends.filter(e => !(e.key === x.key && e.w === last.w && sameOcc(e, x)));
+    data.ends.push(withOcc({key: x.key, w: last.w, text: last.text, after: t}, x)); // the server finds where the word ends
+    msg(`${msg.repeat || ''}“${w.text}” at ${fmtx(t)}; sentence closed.`); msg.repeat = '';
+    return save(x.occ ? 'tag last word of a repeat (close sentence)' : 'tag last word (close sentence)');
+  }
+  msg(`${msg.repeat || ''}“${w.text}” at ${fmtx(t)}`); msg.repeat = '';
+  save(x.occ ? 'tag word of a repeat' : 'tag word');
+}
+
+// ---- Find text anywhere (any part, any form) and tag it the moment it's sung ------------------
+const fold = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ς/g, 'σ').replace(/[^\p{L}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+let hits = [], hitSel = 0;
+function findText(q) {
+  q = fold(q);
+  const box = $('#found');
+  if (q.length < 2) { hits = []; box.hidden = true; return; }
+  const seen = new Set(); hits = [];
+  for (const x of data.text) {
+    const k = x.key + ':' + x.w0;
+    if (seen.has(k)) continue;
+    const f = fold(x.words.map(w => w.text).join(' '));
+    const at = f.indexOf(q);
+    if (at < 0) continue;
+    seen.add(k);
+    const times = data.text.filter(y => y.key === x.key && y.w0 === x.w0 && y.start != null);
+    hits.push({x: data.text.find(y => y.key === x.key && y.w0 === x.w0), times,
+               rank: (at === 0 ? 0 : f[at - 1] === ' ' ? 1 : 2) + (x.sung === false ? 1 : 0)});
+  }
+  hits.sort((a, b) => a.rank - b.rank || a.x.i - b.x.i);
+  hits = hits.slice(0, 12); hitSel = 0;
+  box.innerHTML = '';
+  if (!hits.length) { box.innerHTML = '<div class="fr"><span class="ft">Not in the service text.</span></div>'; box.hidden = false; return; }
+  hits.forEach((h, n) => {
+    const r = document.createElement('div'); r.className = 'fr' + (n === hitSel ? ' sel' : '');
+    r.innerHTML = '<span class="ft"></span><span class="fg"></span><span class="st"></span><button class="btn small primary" title="It starts now: tag it at the playhead">Now</button>';
+    r.querySelector('.ft').textContent = h.x.title + (h.x.form ? ' · ' + h.x.form : '');
+    r.querySelector('.fg').textContent = h.x.words.slice(0, 12).map(w => w.text).join(' ') + (h.x.words.length > 12 ? ' …' : '');
+    r.querySelector('.st').textContent = h.times.length ? `tagged ${h.times.map(y => short(y.start)).join(', ')}` : '';
+    r.onclick = () => goFound(h);
+    r.querySelector('button').onclick = e => { e.stopPropagation(); tagFound(h); };
+    box.appendChild(r);
+  });
+  box.hidden = false;
+}
+function goFound(h) {
+  $('#found').hidden = true;
+  const el = document.querySelector(`.sn[data-i="${h.x.i}"]`);
+  if (!el) return;
+  overText = false;
+  el.scrollIntoView({block: 'center'});
+  el.classList.add('found'); setTimeout(() => el.classList.remove('found'), 2500);
+}
+function tagFound(h) {
+  if (audio.paused) { goFound(h); return msg('Play the recording, then press Enter (or Now) the moment it starts.', true); }
+  $('#find').value = ''; $('#found').hidden = true;
+  tap(h.x, h.x.words[0]);
+  setTimeout(() => goFound(h), 0);
+}
+$('#find').oninput = e => findText(e.target.value);
+$('#find').onkeydown = e => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    if (!hits.length) return;
+    hitSel = (hitSel + (e.key === 'ArrowDown' ? 1 : hits.length - 1)) % hits.length;
+    [...$('#found').children].forEach((r, n) => r.classList.toggle('sel', n === hitSel));
+  }
+  if (e.key === 'Enter' && hits[hitSel]) { e.preventDefault(); tagFound(hits[hitSel]); }
+  if (e.key === 'Escape') { e.target.value = ''; $('#found').hidden = true; e.target.blur(); }
+};
+$('#find').onblur = () => setTimeout(() => { $('#found').hidden = true; }, 200);
+$('#find').onfocus = e => findText(e.target.value);
+
+function startPart(key) {
+  data.parts = data.parts.filter(m => m.key !== key);
+  data.parts.push({key, t: +now().toFixed(2)});
+  msg(`${data.text.find(x => x.key === key).title} starts at ${fmtx(now())}`);
+  save('part starts now');
+}
+function detachPart(key) {
+  data.parts = data.parts.filter(m => m.key !== key);
+  save('detach part');
+}
+
+function untag(x) {
+  if (x.i === 'again') { again = null; return renderText(); }
+  data.anchors = data.anchors.filter(a => !(a.key === x.key && sameOcc(a, x) && a.w >= x.w0 && a.w <= x.w1));
+  data.ends = data.ends.filter(e => !(e.key === x.key && sameOcc(e, x) && e.w >= x.w0 && e.w <= x.w1));
+  if (x.heard.length) data.unlinked.push({key: x.key, w0: x.w0, w1: x.w1, lines: x.heard});
+  save(occOf(x) ? 'detach repeat' : 'detach sentence');
+}
+
+let saveTimer = null;
+function saveSoon(action) {     // nudges: wait for a pause in clicking, then match once
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => save(action), 450);
+  renderText();                 // show the new times at once
+}
+const actions = [];             // what you did since the last save: goes into the edit log
+// Undo / redo: the state after each save; undoing sends the earlier state back (and is logged too).
+const snap = () => JSON.stringify({lines: data.lines, anchors: data.anchors, ends: data.ends,
+  parts: data.parts.map(({key, t}) => ({key, t})), unlinked: data.unlinked});
+let saved = null;
+const undoStack = [], redoStack = [];
+function remember(action) {
+  if (saved && (!undoStack.length || undoStack[undoStack.length - 1].state !== saved)) undoStack.push({state: saved, action});
+  if (undoStack.length > 200) undoStack.shift();
+  redoStack.length = 0;
+  undoButtons();
+}
+function undoButtons() {
+  const u = undoStack[undoStack.length - 1], r = redoStack[redoStack.length - 1];
+  $('#undo').disabled = !u; $('#undo').title = u ? `Undo: ${u.action} (⌘Z)` : 'Nothing to undo';
+  $('#redo').disabled = !r; $('#redo').title = r ? `Redo: ${r.action} (⇧⌘Z)` : 'Nothing to redo';
+}
+function restore(from, to, verb) {
+  if (busy) return msg('Wait for the last change to finish.', true);
+  const step = from.pop(); if (!step) return;
+  to.push({state: snap(), action: step.action});
+  Object.assign(data, JSON.parse(step.state));
+  again = null;
+  msg(`${verb}: ${step.action}`);
+  save(`${verb.toLowerCase()}: ${step.action}`, true);
+  undoButtons();
+}
+const undo = () => restore(undoStack, redoStack, 'Undone');
+const redo = () => restore(redoStack, undoStack, 'Redone');
+$('#undo').onclick = undo;
+$('#redo').onclick = redo;
+
+async function save(action, isUndo) {
+  clearTimeout(saveTimer);
+  if (!isUndo && action) remember(action);
+  if (action) actions.push(action);
+  if (busy) { save.again = true; return; }
+  busy = true; msg('Matching…');
+  try {
+    const keepSel = sel;
+    data = await api('/api/transcript/' + encodeURIComponent(rec), {lines: data.lines, anchors: data.anchors, unlinked: data.unlinked, ends: data.ends, parts: data.parts.map(({key, t}) => ({key, t})),
+                                                                  action: actions.splice(0).join('; ')});
+    sel = keepSel; saved = snap();
+    if (again && data.text.some(y => y.key === again.key && y.w0 === again.w0 && occOf(y) === again.occ)) again = null;
+    msg(typeof msg.keep === 'string' ? msg.keep + 'Saved.' : 'Saved and matched.'); msg.keep = false; render();
+  } catch (e) { msg(e.message, true); }
+  busy = false;
+  if (save.again) { save.again = false; save(null, true); }
+}
+
+$('#approve').onclick = async () => {
+  if (!confirm('Approve this recording and export its training data?')) return;
+  msg('Exporting…');
+  try {
+    const r = await api(`/api/rec/${encodeURIComponent(rec)}/approve`, {});
+    const x = r.export || {};
+    msg(`Approved: ${x.clips} training clips (${x.minutes} min), ${x.part_windows} part windows.`);
+    data.status = 'approved'; render();
+  } catch (e) { msg(e.message, true); }
+};
+$('#reopen').onclick = async () => {
+  try { await api(`/api/rec/${encodeURIComponent(rec)}/reopen`, {}); load(rec); } catch (e) { msg(e.message, true); }
+};
+$('#onlymiss').onchange = renderLines;
+$('#left').onmouseenter = () => overList = true;
+$('#left').onmouseleave = () => overList = false;
+$('#right').onmouseenter = () => overText = true;
+$('#right').onmouseleave = () => overText = false;
+
+// ---- Player ----------------------------------------------------------------------------------
+function seek(t, play) { audio.currentTime = Math.max(0, Math.min(t, data?.duration || t)); if (play && audio.paused) audio.play(); tick(); }
+function setIcon() { $('#icon').innerHTML = audio.paused ? '<path d="M7 4.5v15l12.5-7.5z"/>' : '<path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/>'; }
+function setScroll(c, top) {
+  quiet[c.id] = performance.now() + 250;
+  c.scrollTop = top;
+}
+function scrollInto(c, el, force, at = 1 / 3) {
+  if (!el) return;
+  const r = el.getBoundingClientRect(), cr = c.getBoundingClientRect();
+  if (force || r.top < cr.top + 90 || r.bottom > cr.bottom - 30) setScroll(c, c.scrollTop + r.top - cr.top - cr.height * at);
+}
+// Linked scrolling: the moment at the top of the side you scroll; the other side goes there too.
+function topRow(c, sel) {
+  const top = c.getBoundingClientRect().top + 60;
+  for (const r of c.querySelectorAll(sel)) if (r.getBoundingClientRect().bottom > top) return r;
+  return null;
+}
+function timeOfSentence(i) {
+  for (let k = i; k >= 0; k--) { const x = data.text[k]; if (x.start != null) return k === i ? x.start : x.end; }
+  return null;
+}
+function syncFrom(c) {
+  if (!data || !$('#link').checked || performance.now() < quiet[c.id]) return;
+  if (c.id === 'left') {
+    const row = topRow(c, '.ln'); if (!row) return;
+    const t = byId(+row.dataset.id)?.start; if (t == null) return;
+    let best = null;
+    for (const x of data.text) if (x.start != null && x.start <= t + .5 && (!best || x.start > best.start)) best = x;
+    if (!best) best = data.text.find(x => x.start != null);
+    const el = best && document.querySelector(`.sn[data-i="${best.i}"]`);
+    if (el) scrollInto($('#right'), el, true, .08);
+  } else {
+    const row = topRow(c, '.sn'); if (!row) return;
+    const t = timeOfSentence(+row.dataset.i); if (t == null) return;
+    const l = data.lines.find(l => l.end >= t - .5);
+    const el = l && document.querySelector(`.ln[data-id="${l.id}"]`);
+    if (el) scrollInto($('#left'), el, true, .08);
+  }
+}
+let syncTimer = {};
+['left', 'right'].forEach(id => $('#' + id).addEventListener('scroll', () => {
+  if (performance.now() < quiet[id]) return;
+  cancelAnimationFrame(syncTimer[id]); syncTimer[id] = requestAnimationFrame(() => syncFrom($('#' + id)));
+}, {passive: true}));
+function tick() {
+  if (!data) return;
+  const t = audio.currentTime;
+  $('#time').textContent = `${fmt(t)} / ${fmt(data.duration)}`;
+  const h = $('#head'); if (h) h.style.left = (t / data.duration * 100) + '%';
+  const following = $('#follow').checked && !audio.paused;
+  // left: the heard line under the playhead
+  const cur = data.lines.find(l => t >= l.start && t < l.end);
+  const id = cur ? cur.id : null;
+  if (id !== nowId) {
+    document.querySelector('.ln.now')?.classList.remove('now');
+    nowId = id;
+    const row = id != null && document.querySelector(`.ln[data-id="${id}"]`);
+    if (row) { row.classList.add('now'); if (following && !overList && !document.activeElement?.isContentEditable) scrollInto($('#left'), row); }
+  }
+  // right: the tagged word under the playhead; past the end of tagged text, mark the next sentence
+  let lo = 0, hi = flat.length - 1, k = -1;
+  while (lo <= hi) { const mid = (lo + hi) >> 1; if (flat[mid][0] <= t) { k = mid; lo = mid + 1; } else hi = mid - 1; }
+  const f = k >= 0 ? flat[k] : null;
+  const el = f && t <= f[1] + .3 ? f[2] : null;
+  if (el !== curEl) { curEl?.classList.remove('cur'); curEl = el; el?.classList.add('cur'); }
+  const row = f ? f[3] : null;
+  if (row !== curRow) { curRow?.classList.remove('playing'); curRow = row; row?.classList.add('playing'); }
+  let nxt = null;
+  if (f && t > f[1] + 1) {
+    nxt = row?.nextElementSibling;
+    if (!nxt) { let w = row?.parentElement?.nextElementSibling; while (w && !nxt) { nxt = w.querySelector('.sn'); w = w.nextElementSibling; } }
+    if (nxt?.classList.contains('tagged')) nxt = null;
+  }
+  if (nxt !== nextRow) { nextRow?.classList.remove('next'); nextRow = nxt; nxt?.classList.add('next'); }
+  // the part you marked that is playing now
+  const live = data.parts.find(m => t >= m.t && t < m.end);
+  const lk = live ? live.key : null;
+  if (lk !== tick.live) { document.querySelector('.sec.live')?.classList.remove('live'); tick.live = lk;
+    if (lk) document.querySelector(`.sec[data-key="${lk}"]`)?.classList.add('live'); }
+  if (following && !overText && (row || lk)) {
+    const fr = row && (!live || (f && f[0] >= live.t)) ? (nxt || row) : document.querySelector(`.sec[data-key="${lk}"]`);
+    scrollInto($('#right'), fr);
+  }
+}
+$('#play').onclick = () => audio.paused ? audio.play() : audio.pause();
+$('#back5').onclick = () => seek(audio.currentTime - 5);
+$('#fwd5').onclick = () => seek(audio.currentTime + 5);
+$('#rate').onchange = e => audio.playbackRate = +e.target.value;
+try { const v = localStorage.getItem('lalia.lag'); if (v != null) { LAG = +v; $('#lag').value = v; } } catch (e) {}
+$('#lag').onchange = e => { LAG = +e.target.value; try { localStorage.setItem('lalia.lag', e.target.value); } catch (er) {} };
+audio.onplay = audio.onpause = setIcon;
+audio.ontimeupdate = tick;
+document.addEventListener('keydown', e => {
+  if (e.target.isContentEditable || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); return e.shiftKey ? redo() : undo(); }
+  if (e.key === ' ') { e.preventDefault(); $('#play').click(); }
+  if (e.key === '/' || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'f')) { e.preventDefault(); return $('#find').focus(); }
+  if (e.key === 'ArrowLeft') seek(audio.currentTime - 5);
+  if (e.key === 'ArrowRight') seek(audio.currentTime + 5);
+  if (side === 'right' && picked != null && (e.key === '[' || e.key === ']')) return edit(data.text[picked], e.key === '[' ? 's=' : 'e=');
+  const l = sel != null && byId(sel);
+  if (l && e.key === '[') nudge(l, 's=');
+  if (l && e.key === ']') nudge(l, 'e=');
+  if (e.key === 'Escape' && picked != null) pick(null);
+});
+boot();
+</script>
+</body>
+</html>

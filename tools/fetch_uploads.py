@@ -9,10 +9,10 @@ Where recordings come from:
   1. Testers pressing Send in the app. They land in the R2 bucket and are copied here with
      rclone (one-time setup: `brew install rclone`, then `rclone config` with an R2 remote
      named "r2"; see tools/upload-worker/README.md).
-  2. ~/LaliaData/inbox/: drop anything here. Audio files of any kind (mp3, m4a, wav…), or the
+  2. ~/Lalia/LaliaData/inbox/: drop anything here. Audio files of any kind (mp3, m4a, wav…), or the
      .zip a tester made with "Export as File…" in the app. Handled files move to inbox/done/.
 
-Each recording becomes ~/LaliaData/work/<id>/ with audio.wav (16 kHz, for the model),
+Each recording becomes ~/Lalia/LaliaData/work/<id>/ with audio.wav (16 kHz, for the model),
 listen.m4a (full quality, for review), and info.json. Then tag_service.py runs on it.
 Next: tools/.venv/bin/python tools/review.py
 """
@@ -32,7 +32,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lalia_align as LA  # noqa: E402
 import tag_service  # noqa: E402
 
-HOME = Path.home() / "LaliaData"
+HOME = Path(__file__).resolve().parents[2] / "LaliaData"
 SUBMISSIONS = HOME / "submissions"
 INBOX = HOME / "inbox"
 WORK = tag_service.WORK
@@ -43,7 +43,7 @@ def sync():
     if not shutil.which("rclone"):
         print("rclone isn't installed, so recordings sent from the app weren't downloaded.\n"
               "  Set up once: brew install rclone && rclone config   (an R2 remote named \"r2\")\n"
-              "  Or run with --no-sync to use only ~/LaliaData/inbox.", file=sys.stderr)
+              "  Or run with --no-sync to use only ~/Lalia/LaliaData/inbox.", file=sys.stderr)
         return
     print(f"Downloading new recordings from {REMOTE}…", file=sys.stderr)
     SUBMISSIONS.mkdir(parents=True, exist_ok=True)
@@ -100,6 +100,16 @@ def take_submission(folder):
         print(f"  no readable audio in {folder}", file=sys.stderr)
         shutil.rmtree(wd)
         return None
+    if (folder / "live.json").exists():
+        # Live listening (LiveCapture): what the phone heard, where it followed, where it was lost
+        shutil.copy(folder / "live.json", wd / "live.json")
+        lost = json.loads((folder / "live.json").read_text()).get("lost", [])
+        if lost:
+            print(f"  Lalia lost its place {len(lost)} times; tag these first:", file=sys.stderr)
+            for x in lost:
+                print(f"    {x['from'] // 60:.0f}:{x['from'] % 60:02.0f}–{x['to'] // 60:.0f}:{x['to'] % 60:02.0f}"
+                      f"  after {x.get('before') or '?'}, before {x.get('after') or '?'} ({x.get('hint') or ''})",
+                      file=sys.stderr)
     info.setdefault("recording", rid)
     info.setdefault("source", "app")
     (wd / "info.json").write_text(json.dumps(info, ensure_ascii=False, indent=1))

@@ -5,5 +5,7 @@
 // Left empty, the app offers Export as File instead of Send.
 LALIA_UPLOAD_URL =
 LALIA_UPLOAD_TOKEN =
+// Parish mode's relay (tools/parish-relay/README.md). Left empty, parish mode is hidden.
+LALIA_PARISH_URL =
 
 #include? "Secrets.xcconfig"

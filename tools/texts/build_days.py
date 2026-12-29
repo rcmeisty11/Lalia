@@ -79,6 +79,8 @@ SLOTS = {
                    "«Ἄξιόν ἐστιν» on most days; a Great Feast and its afterfeast replace it with the feast's own."),
     "koinonikon": ("Τὸ Κοινωνικόν", "Communion Hymn",
                    "«Αἰνεῖτε» on Sundays, a hymn for each weekday, or the feast's own."),
+    "communion-prayers": ("Εὐχαὶ πρὸ τῆς Θείας Κοινωνίας", "Prayers before Communion",
+                          "In some churches a reader says these aloud while the people prepare."),
 }
 
 
@@ -124,6 +126,8 @@ def build_maps(liturgy):
                 if not parts or parts[-1].get("slot") != "koinonikon":
                     parts.append({"slot": "koinonikon"})
                 continue
+            if i == "communion":
+                parts.append({"slot": "communion-prayers"})
             if i == "entrance":
                 parts.append({"section": i, "items": [
                     {"blocks": [0, ent_e]}, {"slot": "eisodikon"}, {"slot": "apolytikia"}, {"slot": "kontakion"},
@@ -219,6 +223,54 @@ class Texts:
 
 # ----------------------------------------------------------------------------------------------- rules
 
+# How «Σῶσον ἡμᾶς, Υἱὲ Θεοῦ, …, ψάλλοντάς σοι· Ἀλληλούϊα» goes on, by feast (AGES ty.li.incipit, antiphon2.*).
+# Id, the words, the English (Lalia's own, after the GOA's «Save us, O Son of God»).
+REFRAINS = {
+    "weekday": ("ὁ ἐν ἁγίοις θαυμαστός", "who are wondrous in Your saints"),
+    "sunday": ("ὁ ἀναστὰς ἐκ νεκρῶν", "who rose from the dead"),
+    "m12.d25": ("ὁ ἐκ Παρθένου τεχθείς", "who were born of a Virgin"),
+    "m01.d01": ("ὁ σαρκὶ περιτμηθείς", "who were circumcised in the flesh"),
+    "m01.d06": ("ὁ ἐν Ἰορδάνῃ ὑπὸ Ἰωάννου βαπτισθείς", "who were baptized by John in the Jordan"),
+    "m02.d02": ("ὁ ἐν ἀγκάλαις τοῦ Δικαίου Συμεὼν βασταχθείς", "who were held in the arms of the righteous Symeon"),
+    "m03.d25": ("ὁ διʼ ἡμᾶς σαρκωθείς", "who became incarnate for us"),
+    "m08.d06": ("ὁ ἐν τῷ ὄρει τῷ Θαβὼρ μεταμορφωθείς", "who were transfigured on Mount Tabor"),
+    "m09.d14": ("ὁ σαρκὶ σταυρωθείς", "who were crucified in the flesh"),
+    "palm": ("ὁ ἐπὶ πώλου ὄνου καθεσθείς", "who sat on the colt of a donkey"),
+    "ascension": ("ὁ ἐν δόξῃ ἀναληφθεὶς ἀφʼ ἡμῶν εἰς τοὺς οὐρανούς", "who were taken up from us in glory to the heavens"),
+    "pentecost": (None, None),          # «Σῶσον ἡμᾶς, Παράκλητε ἀγαθέ, …»
+}
+
+
+COME = "Come, let us worship and bow down before Christ. "
+
+
+def refrain(which):
+    """The refrain of the second antiphon and the entrance, in Greek and English."""
+    if which == "pentecost":
+        return "Σῶσον ἡμᾶς, Παράκλητε ἀγαθέ, ψάλλοντάς σοι· Ἀλληλούϊα.", "Save us, O good Comforter, as we sing to You: Alleluia."
+    gr, en = REFRAINS[which]
+    return f"Σῶσον ἡμᾶς, Υἱὲ Θεοῦ, {gr}, ψάλλοντάς σοι· Ἀλληλούϊα.", f"Save us, O Son of God, {en}, as we sing to You: Alleluia."
+
+
+def refrain_of(d):
+    """Which refrain is sung: a Lord's feast keeps its own until its leave-taking, except on Sundays."""
+    fixed = d.md if d.md in REFRAINS else None
+    movable = {64: "palm", 110: "ascension", 120: "pentecost"}.get(d.mc)
+    if movable or fixed:
+        return movable or fixed
+    if d.is_sunday or 71 <= d.mc <= 109:                # Pascha until its leave-taking, weekdays too
+        return "sunday"
+    if 111 <= d.mc <= 118:
+        return "ascension"
+    if 121 <= d.mc <= 126:
+        return "pentecost"
+    af = afterfeast_of(d)
+    return af if af in REFRAINS else "weekday"
+
+
+# Said before Communion, after «Πιστεύω, Κύριε» (which the Liturgy's own text has).
+COMMUNION_PRAYERS = ("110", "130", "141", "151", "161")
+
 def fill(pick, why, sure, alts=()):
     pick = [p for p in (pick if isinstance(pick, list) else [pick]) if p]
     alts = [a for a in alts if a and a["pick"]]
@@ -279,12 +331,17 @@ def day_fills(T, d, service):
         F["antiphons"] = fill(fest, f"{theo}: the feast's psalm verses, with the usual refrains.", "likely",
                               [alt(std, "The daily antiphons"), alt(typ, "Monasteries: the Typika")])
     elif not sun:
-        wk_ref = T.add("lit.antiphons.weekday-refrain", gr="«…ὁ ἐν ἁγίοις θαυμαστός»", en="Weekday second refrain",
-                       src="Liturgy · weekday",
-                       blocks=[{"r": "rubric", "t": "On weekdays the second antiphon's refrain is:"},
-                               {"r": "choir", "t": "Σῶσον ἡμᾶς, Υἱὲ Θεοῦ, ὁ ἐν ἁγίοις θαυμαστός, ψάλλοντάς σοι· Ἀλληλούϊα."}])
+        which = refrain_of(d)
+        gr, en = refrain(which)
+        words = REFRAINS[which][0] or "Παράκλητε ἀγαθέ"
+        wk_ref = None if which == "sunday" else T.add(
+            f"lit.antiphons.{which}-refrain", gr=f"«…{words}»",
+            en="Weekday second refrain" if which == "weekday" else "The feast's second refrain",
+            src="Liturgy · weekday" if which == "weekday" else "Typikon · refrains",
+            blocks=[{"r": "rubric", "t": "On weekdays the second antiphon's refrain is:" if which == "weekday" else
+                     "Until the feast's leave-taking the second antiphon's refrain is:"}, {"r": "choir", "t": gr, "en": en}])
         F["antiphons"] = fill([std, wk_ref], "Greek parish usage on weekdays: the daily antiphons, the second refrain "
-                              "becoming «ὁ ἐν ἁγίοις θαυμαστός».", "likely",
+                              f"being «{words}».", "likely",
                               [alt(typ, "Monasteries and some parishes: the Typika and Beatitudes")])
     else:
         F["antiphons"] = fill(std, "Greek parish usage on " + ("Sundays" if sun else "weekdays") +
@@ -295,20 +352,36 @@ def day_fills(T, d, service):
     ent = T.blocks_of(service, "entrance", 0, 10)
     deute = next(b["t"] for b in ent if b["r"] == "choir")
     e_sun = T.add("lit.eisodikon.sunday", gr="«…ὁ ἀναστὰς ἐκ νεκρῶν»", en="Sunday entrance verse",
-                  src="Liturgy (fixed text)", blocks=[{"r": "choir", "t": deute}])
+                  src="Liturgy (fixed text)", blocks=[{"r": "choir", "t": deute, "en": COME + refrain("sunday")[1]}])
     e_wk = T.add("lit.eisodikon.weekday", gr="«…ὁ ἐν ἁγίοις θαυμαστός»", en="Weekday entrance verse",
                  src="Liturgy (fixed text)",
-                 blocks=[{"r": "choir", "t": deute.replace("ὁ ἀναστὰς ἐκ νεκρῶν", "ὁ ἐν ἁγίοις θαυμαστός")}])
+                 blocks=[{"r": "choir", "t": deute.replace("ὁ ἀναστὰς ἐκ νεκρῶν", "ὁ ἐν ἁγίοις θαυμαστός"),
+                          "en": COME + refrain("weekday")[1]}])
+    which = refrain_of(d)
+    if which not in ("sunday", "weekday"):
+        gr, en = refrain(which)
+        e_wk = T.add(f"lit.eisodikon.{which}", gr=f"«…{REFRAINS[which][0] or 'Παράκλητε ἀγαθέ'}»",
+                     en="The feast's entrance verse", src="Typikon · refrains",
+                     blocks=[{"r": "choir", "t": f"Δεῦτε προσκυνήσωμεν καὶ προσπέσωμεν Χριστῷ. {gr}",
+                              "en": COME + en}])
     e_fest = None
     if lord or mov_name:
         topic = "movable.verses" if mov_name else "menaion.verses"
         e_fest = T.verses(f"{topic}~{fest_src}.entrance", "Εἰσοδικὸν τῆς ἑορτῆς", "Festal entrance verse",
                           menaion_label(d) if not mov_name else mv_book)
+        # Their second refrain closes the entrance verse and the second antiphon (AGES gives only the verses).
+        if which not in ("sunday", "weekday"):
+            for o in (e_fest, fest and fest[1]):
+                if o and not any(b.get("en") for b in T.opts[o]["blocks"]):
+                    T.opts[o]["blocks"].append({"r": "choir", "t": refrain(which)[0], "en": refrain(which)[1]})
     if e_fest:
         F["eisodikon"] = fill(e_fest, f"{lord or mov_name} has its own entrance verse.", "certain")
+    elif which == "sunday":
+        F["eisodikon"] = fill(e_sun, "Sunday: the Resurrection." if sun else
+                              "From Pascha to its leave-taking: the Resurrection.", "certain" if sun else "likely")
     else:
-        F["eisodikon"] = fill(e_sun if sun else e_wk, "Sunday: the Resurrection." if sun else
-                              "Weekday: «ὁ ἐν ἁγίοις θαυμαστός».", "certain")
+        F["eisodikon"] = fill(e_wk, "Weekday: «ὁ ἐν ἁγίοις θαυμαστός»." if which == "weekday" else
+                              "The feast's refrain is kept until its leave-taking.", "certain" if which == "weekday" else "likely")
 
     # ---- Apolytikia and kontakion
     def menaion_apolytikia():
@@ -319,7 +392,7 @@ def day_fills(T, d, service):
             t = L.text(f"{me}~{k}.text")
             if t not in seen:
                 seen.add(t); out.append(T.hymn(me, k, "Ἀπολυτίκιον", name, menaion_label(d)))
-        return out[:2] or hours.general_apolytikia(T, me, "Ἀπολυτίκιον", name, menaion_label(d))[:1]
+        return out[:3] or hours.general_apolytikia(T, me, "Ἀπολυτίκιον", name, menaion_label(d))[:1]
 
     def movable(prefix, gr, en):
         if not mv:
@@ -455,6 +528,8 @@ def day_fills(T, d, service):
         dom = re.sub(r"^(mc|lu|me)\..*", r"\1", code)
         t = f"le.{pre}.{code}"
         k = f"le{dom}LI.{word}"
+        if code == "mc.d068" and not L.has(f"{t}~{k}.text"):
+            k = f"le{dom}VE.{word}"               # Holy Thursday: the Liturgy is joined to Vespers
         return T.reading(t, k, kind, label) if L.has(f"{t}~{k}.text") else None
 
     # A church's own feast (the patron): the general readings for that kind of saint. Half the Liturgies
@@ -555,6 +630,12 @@ def day_fills(T, d, service):
     else:
         F["koinonikon"] = fill(k_day, f"{C.WEEKDAYS[d.weekday]}.", "certain" if sun else "likely",
                                [alt(k_fest, "The saint's own")] if k_fest else [])
+
+    prayers = [f"ho.ho21~hoPrayer.Key{n}.text" for n in COMMUNION_PRAYERS]
+    F["communion-prayers"] = fill(T.add(
+        "ho.ho21~hoPrayer.before", gr="Εὐχαὶ πρὸ τῆς Θείας Κοινωνίας", en="Prayers before Communion", src="Horologion",
+        blocks=[{"r": "reader", "t": L.text(k).replace(" * ", " "), "ref": k} for k in prayers]),
+        "Said aloud in some churches before Communion.", "possible")
     return {k: v for k, v in F.items() if v}
 
 

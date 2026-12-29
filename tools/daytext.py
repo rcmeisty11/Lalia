@@ -203,7 +203,8 @@ def service_lines(service, day):
     where = {}
     for part in smap["parts"]:
         if part.get("slot"):
-            first = {"antiphons": "antiphons", "koinonikon": "koinonikon", "trisagion": "trisagion"}[part["slot"]]
+            first = {"antiphons": "antiphons", "koinonikon": "koinonikon", "trisagion": "trisagion",
+                     "communion-prayers": "communion"}[part["slot"]]
             where[part["slot"]] = (f"{service}.{first}", 0)
         for k, it in enumerate(part.get("items") or []):
             if it.get("slot"):

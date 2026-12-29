@@ -34,6 +34,8 @@ final class LiveTracker {
     /// For each tracked word: its line and its index in the line.
     let lineOf: [Int]
     let wordOf: [Int]
+    /// The tracked words themselves.
+    let words: [String]
 
     private let f: [Int32]                  // form of each tracked word
     private let forms: [[UInt32]]           // the forms' sounds as scalars
@@ -58,8 +60,10 @@ final class LiveTracker {
     /// How many heard words moved (or confirmed) the place: words recognised, not just heard.
     private(set) var matched = 0
 
-    init(_ text: LiveText) {
+    /// `english`: follow the text in its English translation instead (the lines that have one).
+    init(_ text: LiveText, english: Bool = false) {
         self.text = text
+        var words: [String] = []
         var lineOf: [Int] = [], wordOf: [Int] = [], f: [Int32] = [], skip: [Double] = [], cumv: [Double] = []
         var pid: [Int32] = []
         var formIndex: [String: Int] = [:], forms: [[UInt32]] = []
@@ -67,10 +71,11 @@ final class LiveTracker {
         for line in text.lines {
             let part = text.parts[line.part]
             let cheap = part.optional || line.quiet
-            for (k, w) in line.words.enumerated() {
+            let said = english ? (Translations.shared.text(for: line.key, in: .english) ?? "").split(whereSeparator: \.isWhitespace).map(String.init) : line.words
+            for (k, w) in said.enumerated() {
                 let s = Self.sound(w)
                 guard !s.isEmpty else { continue }
-                lineOf.append(line.id); wordOf.append(k)
+                lineOf.append(line.id); wordOf.append(k); words.append(w)
                 let fi = formIndex[s] ?? { forms.append(Array(s.unicodeScalars.map(\.value))); formIndex[s] = forms.count - 1; return forms.count - 1 }()
                 f.append(Int32(fi))
                 skip.append(cheap ? Self.skipText : Self.skipFixed)
@@ -79,12 +84,13 @@ final class LiveTracker {
                 pid.append(Int32(line.part))
             }
         }
+        self.words = words
         self.lineOf = lineOf; self.wordOf = wordOf; self.f = f; self.skip = skip; self.cum = cumv; self.pid = pid
         self.forms = forms; self.formIndex = formIndex
         // Short words (καί, τοῦ, ὁ) agree by chance; they count for less. (Counting words found all through
         // the text, like ἀμήν, for less too was tried on 12-01 and made it worse: 68% → 55% right part.)
         self.weight = f.map { let n = forms[Int($0)].count; return n <= 2 ? 0.25 : n <= 3 ? 0.5 : 1.0 }
-        self.spell = Self.spellings().mapValues { d in d.compactMap { x, n in n >= 2 ? formIndex[x] : nil } }
+        self.spell = (english ? [:] : Self.spellings()).mapValues { d in d.compactMap { x, n in n >= 2 ? formIndex[x] : nil } }
         let m = f.count
         M = Array(repeating: Self.neg, count: m + 1); X = M; Y = Array(repeating: 0, count: m + 1)
         LM = Array(repeating: -1, count: m + 1); LX = LM; LY = LM
@@ -190,6 +196,27 @@ final class LiveTracker {
         X[j + 1] = s; LX[j + 1] = j; TX[j + 1] = t
         shown = (j, t, s); since = t; lead = 0
         if firstShown == nil { firstShown = heard }
+    }
+
+    /// The same place was found in the other language: go on from this word, only just ahead of the rest, so that
+    /// what is heard next decides. `recognised`: a word was, there (not only keeping the two in step).
+    func carry(to j: Int, t: Double, recognised: Bool) {
+        guard f.indices.contains(j) else { return }
+        var top = 0.0
+        for k in M.indices { top = max(top, M[k], X[k], Y[k]) }
+        let s = max(top, Self.showMin) + 0.01
+        X[j + 1] = s; LX[j + 1] = j; TX[j + 1] = t
+        if shown == nil || pid[shown!.j] != pid[j] { since = t; lead = 0 }
+        shown = (j, t, s)
+        if firstShown == nil { firstShown = heard }
+        if recognised { matched += 1 }
+    }
+
+    /// The voice may go on from any of these words: none of them costs a jump, so what is heard next decides.
+    func open(at starts: [Int]) {
+        var top = 0.0
+        for k in M.indices { top = max(top, M[k], X[k], Y[k]) }
+        for j in starts where j > 0 && f.indices.contains(j) && X[j] < top - 0.2 { X[j] = top - 0.2; LX[j] = j - 1; TX[j] = -1 }
     }
 
     /// The sound fits the text up to this word (LineFitter): carry on from here, as from a recognised word.

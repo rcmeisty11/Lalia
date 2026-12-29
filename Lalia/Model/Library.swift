@@ -165,14 +165,14 @@ final class LiturgyChoices {
 
 /// A liturgy section flattened into tappable words, with per-block sentence ranges.
 struct FlatSection {
-    struct Paragraph { let role: Role; let text: String; let range: Range<Int>; var quiet = false }
+    struct Paragraph { let role: Role; let text: String; let range: Range<Int>; var quiet = false; var block = 0 }
     let words: [String]
     let paragraphs: [Paragraph]
     let sentences: [Range<Int>]
 
     init(_ section: LiturgySection) {
         var words: [String] = [], paras: [Paragraph] = [], sents: [Range<Int>] = []
-        for b in section.blocks {
+        for (n, b) in section.blocks.enumerated() {
             if b.r == .rubric {
                 paras.append(Paragraph(role: .rubric, text: b.t, range: words.count..<words.count))
                 continue
@@ -186,7 +186,7 @@ struct FlatSection {
                 }
             }
             if sentStart < words.count { sents.append(sentStart..<words.count) }
-            paras.append(Paragraph(role: b.r, text: b.t, range: start..<words.count, quiet: b.quiet))
+            paras.append(Paragraph(role: b.r, text: b.t, range: start..<words.count, quiet: b.quiet, block: n))
         }
         self.words = words; self.paragraphs = paras; self.sentences = sents
     }

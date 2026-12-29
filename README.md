@@ -8,10 +8,11 @@ An iPhone/iPad app (SwiftUI, iOS 17+) where every Greek word is tappable. Tappin
 
 It also includes **five Orthodox services** (St. John Chrysostom, St. Basil, Presanctified Gifts, Great Vespers, Orthros) and lets you attach **chant recordings** to any liturgy section or NT chapter.
 
+- **Show English:** in the Liturgy tab, each Greek line can have its English in a pale box under it. See *English* below.
 - **Texts of the day:** Today's Liturgy puts the day's hymns and readings in their places (2026 and 2027 calendars).
-- **Live tab:** listens to a service and follows along in the text, on the phone itself. See *Live* below.
+- **Live tab:** listens to a service in Greek, or in Greek and English, and follows along in the text, on the phone itself. See *Live* below.
 
-**Status (28 Dec 2026):** version 1.0, build 5 was uploaded to App Store Connect for TestFlight. It is not on the App Store. What's been tried, measured and planned is in `tools/MODEL_NOTES.md`; start there.
+**Status (29 Dec 2026):** version 1.0, build 6 is uploaded to App Store Connect for TestFlight. It is not on the App Store. New in build 6: services in both Greek and English, captions for English talks, Show English, and more texts of the day. **To pick the work up, start with `PICK_UP_HERE.md`**. Everything tried and measured on the speech model is in `tools/MODEL_NOTES.md`.
 
 ## Setting up a fresh copy
 
@@ -61,10 +62,32 @@ The Live tab listens through the microphone and marks the place in the text. Aud
 
 After each install or update, the first start takes about a minute on an iPhone 16 while iOS prepares the model; later starts take a second or two.
 
+- **Languages sung** (Settings, or the Live start screen): *Mostly Greek* is the default. *Both* also listens for English, and allows for lines being said in both languages or only once.
+- **Caption English talks** (iOS 26): when someone speaks at length in English, as in a homily, Live shows captions made on the phone.
 - **Keep Live listening for training** (Settings, off by default) saves what was heard as a recording on the phone. Only record where that's welcome.
 - **Parish mode** lets one phone lead and others follow (`tools/parish-relay/README.md`). It stays hidden until `LALIA_PARISH_URL` is set.
 
 **To change the model:** train (`tools/train_lora.py`), convert (`tools/to_coreml.py`), make its line-fitting part (`tools/fit_coreml.py`), replace the contents of `Lalia/Resources/WhisperModel/`, and make a new build. Test with `tools/swift_replay.py` first.
+
+## English
+
+`Lalia/Resources/Data/translations/en.json` holds the English, one entry for each Greek line. The Live tab and Show English (`Lalia/Views/EnglishLines.swift`) both use it. `Translations` in `Lalia/Live/LiveText.swift` explains the keys.
+
+| Text | Lines with English |
+|---|---|
+| The five services | all |
+| Psalm verses of the day | all |
+| Epistles and Gospels | about 95%; the English of a blank line is usually with the line beside it |
+| Hymns of the day | about 94% |
+
+To rebuild it, in this order:
+
+```sh
+tools/.venv/bin/python tools/texts/build_english.py      # AGES: the Archdiocese, Fr. Seraphim Dedes, Holy Cross
+tools/.venv/bin/python -I tools/texts/fill_english.py    # fills only the blanks: other translators, Bible, psalms
+```
+
+Both need the sources in `~/Lalia/LaliaData/sources/`, which aren't in git (its README lists where each came from). A script matched the English to the Greek, and only samples have been read, so expect a few lines split in odd places. The psalms are in the older English of 1851. A few dozen short lines were written for Lalia and are not an official translation.
 
 ## Parts with more than one form
 
@@ -142,7 +165,7 @@ Each mark stores the word's text as well as its number, so a sync still lines up
 ## Shipping to the App Store
 
 1. **Sign in:** Xcode › Settings › Accounts › add your Apple ID (the one with the developer membership).
-2. **Raise the build number:** `CURRENT_PROJECT_VERSION` in `project.yml` (every upload needs a new one), then run `xcodegen generate`. The team and the bundle ID (`com.randallmeister.lalia`) are already set there.
+2. **Raise the build number:** `CURRENT_PROJECT_VERSION` in `project.yml` (every upload needs a new one; the last was 6), then run `xcodegen generate`. The team and the bundle ID (`com.randallmeister.lalia`) are already set there.
 3. **Check** that `Lalia/Resources/WhisperModel/` is there, and try a Release build on a phone.
 4. **Archive and upload:** in Xcode, choose *Any iOS Device*, then Product › Archive › Distribute App › App Store Connect. The app is about 640 MB installed.
 5. **In App Store Connect, before review:**
@@ -152,7 +175,7 @@ Each mark stores the word's text as well as its number, so a sync still lines up
    - Export compliance is already answered in Info.plist (no non-exempt encryption).
 6. **TestFlight first,** then Submit for Review. Testers outside the team need Apple's beta review.
 
-**Before inviting outside testers or releasing:** get permission from AGES Initiatives for the texts of the day, consider the rights in the recordings the model was trained on, proofread the service texts, and try older iPhones (only an iPhone 16 has been tested).
+**Before releasing:** check that the permissions cover the English translations as well as AGES's Greek, consider the rights in the recordings the model was trained on, proofread the service texts, and try older iPhones (only an iPhone 16 has been tested).
 
 ## Licensing (for the credits screen and store listing)
 
@@ -161,14 +184,22 @@ Each mark stores the word's text as well as its number, so a sync still lines up
 | NT text | SBL Greek New Testament | CC BY 4.0 (attribution required, done in-app) |
 | Lemmas/parsing | MorphGNT | CC BY-SA 3.0 (attribution; share-alike applies to the data) |
 | Glosses | Dodson Greek Lexicon | CC0 |
+| English of the Liturgy | Greek Orthodox Archdiocese of America (2016), via AGES | CC BY-NC-SA 4.0: free app only, credit, and our divided text (`translations/en.json`) under the same licence |
+| English hymns, other translators | OCA, Kallistos Ware, Andronache, Duvall, Houpos, Barrett ; Carroll, Monastery of the Life-giving Spring (via AGES) | CC BY-NC-SA 4.0; the last two CC0 |
+| English Epistles and Gospels | World English Bible, eBible.org | Public domain; the name is a trademark |
+| English psalms | Brenton's Septuagint (1851), eBible.org | Public domain |
+| English of the hymns | Fr. Seraphim Dedes, via AGES (`en_US_dedes`, `en_US_goadedes`) | CC BY-NC-SA 4.0; CC0 |
+| Other English prayers and psalms | Holy Cross Orthodox Press, via AGES | CC BY-NC-SA 4.0 |
 | Psalms | Rahlfs LXX via Greek Wikisource | public domain |
 | Liturgical texts | traditional texts, transcribed for this project | public domain text |
-| Texts of the day | AGES Initiatives Greek library (`gr_GR_cog`) | **no license stated; permission needed** (credited in-app) |
+| Texts of the day | AGES Initiatives Greek library (`gr_GR_cog`) | no license stated; used with AGES's permission (credited in-app) |
 
 ## Known limitations
 
 - **Proofread the liturgical texts against a printed Ἱερατικόν/Ὡρολόγιον before release.** They were transcribed for this project, not copied from a licensed edition. They cover the fixed, audible parts of each service; the hymns that change daily are marked with red rubrics there, and filled in by Today's Liturgy.
 - The weekday Communion Hymns (`koinonika` in `common.lit`) were typed in, not copied from a licensed Ἱερατικόν. Check them especially.
+- In *Both*, Live can take 20 seconds or so to catch up when a prayer is repeated in the other language, and it may not find its place in a reading in English.
+- Three texts of the day say only "For media only." (11 January, and Vespers around 22 and 29 March 2026).
 - Live still loses its place at times, most often in long chant and in echoing churches. Battery use hasn't been measured.
 - Psalms use Rahlfs' Septuagint text, which differs slightly from the Psalter used in church.
 - About 6% of NT lemmas, mostly proper names, have no English gloss.

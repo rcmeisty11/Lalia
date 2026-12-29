@@ -10,7 +10,11 @@ struct LiveView: View {
     @State private var settingStart = false
     @AppStorage("liveTranslation") private var language = Translations.Language.english.rawValue
 
+    /// "Show the text" during a talk: until the next one.
+    @State private var captionsHidden = false
+
     private var lang: Translations.Language { Translations.Language(rawValue: language) ?? .english }
+    private var showsCaptions: Bool { session.listener.captioning && !captionsHidden }
 
     var body: some View {
         ZStack {
@@ -43,6 +47,7 @@ struct LiveView: View {
                              drift: session.drift, chant: session.chant, tap: session.remote ? nil : { session.tap(line: $0) })
                 }
             }
+            if showsCaptions { TalkCaptionsView(listener: session.listener) { captionsHidden = true }.transition(.opacity) }
             if session.phase == .searching || session.phase == .following {
                 overlays
             }
@@ -68,6 +73,8 @@ struct LiveView: View {
             }
             .presentationDetents([.medium])
         }
+        .animation(.easeInOut(duration: 0.5), value: showsCaptions)
+        .onChange(of: session.listener.captioning) { _, on in if on { captionsHidden = false } }
         .environment(\.colorScheme, .dark)
         .toolbarBackground(Color.black.opacity(0.9), for: .tabBar)
         .toolbarBackground(.visible, for: .tabBar)
@@ -102,7 +109,7 @@ struct LiveView: View {
                 }
                 .accessibilityLabel("Stop listening")
                 Spacer()
-                if session.phase == .following, let text = session.text, let p = session.place {
+                if !showsCaptions, session.phase == .following, let text = session.text, let p = session.place {
                     PartHeader(service: text.service, part: text.part(of: p.line))
                     Spacer()
                 }
@@ -141,38 +148,17 @@ struct LiveView: View {
 
             Spacer()
 
-            VStack(spacing: 10) {
-                HStack(spacing: 10) {
-                    if session.manual {
-                        Label(session.hearing ? "Chanter leads · listening: tap the line we’re at" : "Leading by hand: tap the line we’re at",
-                          systemImage: session.hearing ? "ear.and.waveform" : "hand.tap")
-                            .font(.caption.weight(.medium)).foregroundStyle(.white.opacity(0.7))
-                            .padding(.horizontal, 12).padding(.vertical, 6)
-                            .background(.white.opacity(0.06), in: Capsule())
-                    } else {
-                        ListeningStatus(unsure: session.phase == .searching ? 1 : session.unsure,
-                                        level: session.listener.level, keepingTime: session.keepingTime)
-                    }
-                    if session.phase == .following && !session.remote {
-                        Button { goingTo = true } label: {
-                            Label("Go to", systemImage: "list.bullet")
-                                .font(.caption.weight(.semibold)).foregroundStyle(LivePalette.glow)
-                                .padding(.horizontal, 12).padding(.vertical, 6)
-                                .background(LivePalette.glow.opacity(0.12), in: Capsule())
-                        }
-                        .accessibilityLabel("Go to a part of the service")
-                    }
-                }
-                if session.phase == .following, !session.remote {
-                    HeardStrip(recent: session.hearsWords ? session.recent : [], tentative: session.listener.tentative)
-                }
-                if session.phase == .following, let c = session.chant, let text = session.text {
+            VStack(spacing: 6) {
+                if showsCaptions {
+                    EmptyView()
+                } else if session.phase == .following, let c = session.chant, let text = session.text {
                     ChantCard(chant: c, part: text.parts[c.part])
                 } else if session.phase == .following, session.lostAWhile, let h = session.hint {
                     HintText(hint: h, waitingIn: session.waitingIn)
                 }
-                if session.phase == .following, lang != .off, let text = session.text, let p = session.place {
-                    TranslationStrip(line: text.lines[p.line], language: $language)
+                statusRow
+                if !showsCaptions, session.phase == .following, lang != .off, let text = session.text, let p = session.place {
+                    TranslationStrip(text: text, form: min(session.form, text.shown.count - 1), current: p.line, word: p.word, language: $language)
                 }
             }
             .padding(.horizontal, 16).padding(.bottom, 10)
@@ -180,6 +166,35 @@ struct LiveView: View {
         .background(alignment: .bottom) {
             ListeningGlow(unsure: session.phase == .searching ? 1 : session.unsure, level: session.listener.level)
         }
+    }
+
+    /// One slim row: how it's going, the words heard, and "Go to".
+    private var statusRow: some View {
+        HStack(spacing: 8) {
+            if session.manual {
+                Label(session.hearing ? "Chanter leads: tap our line" : "By hand: tap our line",
+                      systemImage: session.hearing ? "ear.and.waveform" : "hand.tap")
+                    .font(.caption2.weight(.medium)).foregroundStyle(.white.opacity(0.7))
+                    .lineLimit(1).fixedSize()
+            } else {
+                ListeningStatus(unsure: session.phase == .searching ? 1 : session.unsure,
+                                level: session.listener.level, keepingTime: session.keepingTime)
+            }
+            if session.phase == .following, !session.remote {
+                HeardStrip(recent: session.hearsWords ? session.recent : [], tentative: session.listener.tentative)
+                    .frame(maxWidth: .infinity)
+                Button { goingTo = true } label: {
+                    Label("Go to", systemImage: "list.bullet")
+                        .font(.caption2.weight(.semibold)).foregroundStyle(LivePalette.glow)
+                        .fixedSize()
+                        .padding(.leading, 12).padding(.vertical, 8)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel("Go to a part of the service")
+            }
+        }
+        .padding(.horizontal, 4)
+        .frame(minHeight: 28)
     }
 }
 
@@ -205,6 +220,46 @@ private struct LiveBackground: View {
     }
 }
 
+// MARK: - A talk
+
+/// What someone is saying in English (a homily, a reading), large, over the text until the service goes on.
+private struct TalkCaptionsView: View {
+    let listener: LiveListener
+    let hide: () -> Void
+
+    var body: some View {
+        ZStack {
+            LiveBackground()
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(alignment: .firstTextBaseline) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Label("Someone is speaking", systemImage: "captions.bubble").font(.headline).foregroundStyle(.white)
+                        Text("Live captions. They can contain mistakes.").font(.footnote).foregroundStyle(.white.opacity(0.6))
+                    }
+                    Spacer()
+                    Button("Show the text", action: hide)
+                        .font(.footnote.weight(.semibold)).foregroundStyle(LivePalette.glow)
+                        .padding(.vertical, 8).contentShape(Rectangle())
+                }
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 14) {
+                        ForEach(Array(listener.captions.enumerated()), id: \.offset) { _, t in
+                            Text(t).foregroundStyle(.white.opacity(0.85))
+                        }
+                        if !listener.captionNow.isEmpty { Text(listener.captionNow).foregroundStyle(.white) }
+                    }
+                    .font(.title2)
+                    .lineSpacing(5)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .textSelection(.enabled)
+                }
+                .defaultScrollAnchor(.bottom)
+            }
+            .padding(.horizontal, 22).padding(.top, 108).padding(.bottom, 52)
+        }
+    }
+}
+
 // MARK: - Before and while searching
 
 private struct StartView: View {
@@ -212,6 +267,7 @@ private struct StartView: View {
     let starting: Bool
     let error: String?
     @Binding var choice: String
+    @AppStorage(LiveListener.englishKey) private var both = false
     let setStart: () -> Void
     let join: () -> Void
     let byHand: () -> Void
@@ -260,6 +316,14 @@ private struct StartView: View {
                 .pickerStyle(.segmented)
                 Text(choice != "auto" || session.liturgyStart != nil
                      ? "Lalia follows only \(choice == "auto" ? "the Liturgy" : "this service")." : "Lalia works out which service it is.")
+                    .font(.caption).foregroundStyle(.white.opacity(0.45))
+                Picker("Languages sung", selection: $both) {
+                    Text("Mostly Greek").tag(false)
+                    Text("Both").tag(true)
+                }
+                .pickerStyle(.segmented)
+                .padding(.top, 8)
+                Text(both ? "Lalia listens for Greek and English." : "Lalia listens for Greek.")
                     .font(.caption).foregroundStyle(.white.opacity(0.45))
             }
             .padding(.horizontal, 32)
@@ -364,10 +428,10 @@ private struct HintText: View {
 
     var body: some View {
         Text((waitingIn.map { "Probably still in \($0). " } ?? "") + message)
-            .font(.footnote).foregroundStyle(.white.opacity(0.65))
+            .font(.caption).foregroundStyle(.white.opacity(0.65))
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 14).padding(.vertical, 10)
+            .padding(.horizontal, 12).padding(.vertical, 6)
             .background(LivePalette.deep.opacity(0.85), in: RoundedRectangle(cornerRadius: 14))
             .overlay(RoundedRectangle(cornerRadius: 14).stroke(LivePalette.glow.opacity(0.15)))
             .transition(.opacity)
@@ -377,10 +441,10 @@ private struct HintText: View {
 
     private var message: String {
         switch hint {
-        case .chant: "There’s a long chant right now. Keep listening — I’ll find our place when the words are clearer."
-        case .unclear: "I can’t make out enough words right now. Moving the phone closer to the sound may help."
-        case .speech: "I’m hearing words that don’t match the text here. Tap a line if we’re elsewhere."
-        case .quiet: "It’s quiet right now. Keep the phone where it can hear the service."
+        case .chant: "Long chant. I’ll find our place when the words are clearer."
+        case .unclear: "Can’t make out the words. Try moving the phone closer to the sound."
+        case .speech: "These words don’t match the text here. Tap a line if we’re elsewhere."
+        case .quiet: "It’s quiet right now."
         }
     }
 }
@@ -392,12 +456,12 @@ private struct ChantCard: View {
     let part: LivePart
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 5) {
             HStack(spacing: 6) {
-                Image(systemName: "waveform").font(.caption.weight(.semibold)).foregroundStyle(LivePalette.glow)
-                Text("Sung slowly").font(.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.85))
-                Spacer()
-                Text(timing).font(.caption2.monospacedDigit()).foregroundStyle(.white.opacity(0.5))
+                Image(systemName: "waveform").font(.caption2.weight(.semibold)).foregroundStyle(LivePalette.glow)
+                Text(message).font(.caption2.weight(.medium)).foregroundStyle(.white.opacity(0.75)).lineLimit(1)
+                Spacer(minLength: 8)
+                Text(timing).font(.caption2.monospacedDigit()).foregroundStyle(.white.opacity(0.5)).fixedSize()
             }
             GeometryReader { g in
                 Capsule().fill(.white.opacity(0.1))
@@ -409,10 +473,8 @@ private struct ChantCard: View {
             }
             .frame(height: 3)
             .animation(.linear(duration: 1), value: chant.fraction)
-            Text(message).font(.footnote).foregroundStyle(.white.opacity(0.6))
-                .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, 14).padding(.vertical, 11)
+        .padding(.horizontal, 12).padding(.vertical, 7)
         .background(LivePalette.deep.opacity(0.85), in: RoundedRectangle(cornerRadius: 14))
         .overlay(RoundedRectangle(cornerRadius: 14).stroke(LivePalette.glow.opacity(0.15)))
         .transition(.opacity)
@@ -424,10 +486,7 @@ private struct ChantCard: View {
     }
 
     private var message: String {
-        if let next = chant.next {
-            return "\(part.en) usually ends about now. Next: \(next). Tap a line if we’re elsewhere."
-        }
-        return "\(part.en): long chants have few clear words, so I’m moving at the usual pace and still listening. Tap a line if we’re elsewhere."
+        chant.next.map { "Ending about now. Next: \($0)" } ?? "Sung slowly: \(part.en)"
     }
 }
 
@@ -650,7 +709,7 @@ private struct FlowView: View {
                 if !browsing { withAnimation(.easeInOut(duration: 0.4)) { browsing = true } }
             })
             .mask(LinearGradient(stops: [.init(color: .clear, location: 0.08), .init(color: .black, location: 0.26),
-                                         .init(color: .black, location: 0.72), .init(color: .clear, location: 0.93)],
+                                         .init(color: .black, location: 0.62), .init(color: .clear, location: 0.75)],
                                  startPoint: .top, endPoint: .bottom))
             .opacity(1 - veil)
             .onAppear {
@@ -700,7 +759,7 @@ private struct FlowView: View {
         }
     }
 
-    static let anchor = UnitPoint(x: 0, y: 0.36)
+    private static let anchor = UnitPoint(x: 0, y: 0.36)
 
     /// The line in the middle: always the one last heard. (During a long chant the view used to move on
     /// through the hymn by time; that looked like following when it was only a clock, so the chant's
@@ -888,13 +947,10 @@ private struct HeardStrip: View {
         let new = tentative.split(separator: " ").suffix(Self.count).joined(separator: " ")
         let old = recent.suffix(max(0, Self.count - new.split(separator: " ").count)).joined(separator: " ")
         if !old.isEmpty || !new.isEmpty {
-            (Text("Hearing: ").foregroundStyle(.white.opacity(0.4))
-             + Text(old + (old.isEmpty || new.isEmpty ? "" : " ")).foregroundStyle(.white.opacity(0.6))
+            (Text(old + (old.isEmpty || new.isEmpty ? "" : " ")).foregroundStyle(.white.opacity(0.6))
              + Text(new).foregroundStyle(.white.opacity(0.4)))
                 .font(.system(size: 10, design: .serif))
                 .lineLimit(1).truncationMode(.head)
-                .padding(.horizontal, 10).padding(.vertical, 3)
-                .background(LivePalette.deep.opacity(0.75), in: Capsule())
                 .accessibilityLabel("Lalia hears: \(old) \(new)")
         }
     }
@@ -905,24 +961,23 @@ private struct ListeningStatus: View {
     let level: Float
     var keepingTime = false
 
-    private var words: String { unsure <= 0.5 ? "Following" : keepingTime ? "Keeping time, listening…" : "Listening…" }
+    private var words: String { unsure <= 0.5 ? "Following" : keepingTime ? "Keeping time" : "Listening…" }
 
     var body: some View {
-        HStack(spacing: 8) {
-            HStack(spacing: 2.5) {
+        HStack(spacing: 6) {
+            HStack(spacing: 2) {
                 ForEach(0..<5) { k in
                     Capsule().fill(LivePalette.glow.opacity(0.8))
-                        .frame(width: 2.5, height: 4 + CGFloat(level) * CGFloat([8, 14, 18, 12, 7][k]))
+                        .frame(width: 2, height: 3 + CGFloat(level) * CGFloat([6, 9, 12, 8, 5][k]))
                 }
             }
-            .frame(height: 20)
+            .frame(height: 15)
             .animation(.easeOut(duration: 0.12), value: level)
             Text(words)
-                .font(.caption.weight(.medium)).foregroundStyle(.white.opacity(0.7))
+                .font(.caption2.weight(.medium)).foregroundStyle(.white.opacity(0.7))
+                .lineLimit(1).fixedSize()
                 .contentTransition(.opacity)
         }
-        .padding(.horizontal, 12).padding(.vertical, 6)
-        .background(.white.opacity(0.06), in: Capsule())
         .animation(.easeInOut(duration: 0.6), value: unsure > 0.5)
     }
 }
@@ -950,28 +1005,75 @@ private struct ListeningGlow: View {
     }
 }
 
-/// The current line in English or modern Greek (Data/translations; see `Translations`).
+/// The translation in English or modern Greek (Data/translations; see `Translations`): a small box that
+/// scrolls. The current line is at the top, with the rest of the part below it. A line too long for the box moves up
+/// through it as it is sung.
 private struct TranslationStrip: View {
-    let line: LiveLine
+    let text: LiveText
+    let form: Int
+    let current: Int
+    /// The word reached in the current line.
+    let word: Int
     @Binding var language: String
+    /// Five lines of text.
+    @ScaledMetric(relativeTo: .callout) private var height = 112.0
+    @ScaledMetric(relativeTo: .callout) private var textLine = 21.0
+    /// How tall each line's translation is.
+    @State private var heights: [Int: Double] = [:]
+    /// Last scrolled by hand: the box doesn't move on under someone who is reading.
+    @State private var touched = Date.distantPast
 
     private var lang: Translations.Language { Translations.Language(rawValue: language) ?? .english }
 
+    private struct Spot: Equatable { let line: Int; let anchor: Double }
+
+    /// Where the box should be: the current line at the top or, if it's too long for the box, moved up a whole line of
+    /// text at a time, to keep about where the singing has got to a third of the way down.
+    private var spot: Spot {
+        let tall = heights[current] ?? 0, over = tall - height
+        guard over > 1 else { return Spot(line: current, anchor: 0) }
+        let sung = Double(word) / Double(max(1, text.lines[current].words.count))
+        let up = ((sung * tall - height / 3) / textLine).rounded(.down) * textLine
+        return Spot(line: current, anchor: min(max(up / over, 0), 1))
+    }
+
     var body: some View {
+        let part = text.lines[current].part
+        let spot = spot
         HStack(alignment: .center, spacing: 10) {
-            Group {
-                if let t = Translations.shared.text(for: line.key, in: lang) {
-                    Text(t).foregroundStyle(.white.opacity(0.9))
-                } else {
-                    Text(lang == .english ? "English translation coming soon" : "Η μετάφραση έρχεται σύντομα")
-                        .italic().foregroundStyle(.white.opacity(0.35))
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(text.shown[form].filter { $0.part == part }) { l in
+                            row(l).padding(.bottom, 10)
+                                .onGeometryChange(for: Double.self) { $0.size.height } action: { heights[l.id] = $0 }
+                                .id(l.id)
+                        }
+                    }
+                    .padding(.bottom, height)          // so the last line can come to the top too
+                    .animation(.easeInOut(duration: 0.5), value: current)
+                }
+                .simultaneousGesture(DragGesture(minimumDistance: 8).onChanged { _ in touched = .now })
+                .onAppear { proxy.scrollTo(current, anchor: .top) }
+                .task(id: spot) {
+                    // Wait until it has been left alone for a few seconds, then go to the current place.
+                    while case let wait = 6 - Date.now.timeIntervalSince(touched), wait > 0 {
+                        try? await Task.sleep(for: .seconds(wait))
+                        if Task.isCancelled { return }
+                    }
+                    withAnimation(.smooth(duration: 0.8)) { proxy.scrollTo(spot.line, anchor: UnitPoint(x: 0, y: spot.anchor)) }
                 }
             }
-            .font(.callout)
-            .lineLimit(3)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .id(line.key)
-            .transition(.opacity)
+            .id(part)
+            .frame(height: height)
+            // The bottom edge fades: there is more below.
+            .mask {
+                VStack(spacing: 0) {
+                    Color.black
+                    LinearGradient(colors: [.black, .black.opacity(0.15)], startPoint: .top, endPoint: .bottom)
+                        .frame(height: 18)
+                }
+            }
 
             Menu {
                 Picker("Translation", selection: $language) {
@@ -983,9 +1085,23 @@ private struct TranslationStrip: View {
                     .frame(width: 34, height: 26)
                     .background(LivePalette.glow.opacity(0.12), in: Capsule())
             }
+            .accessibilityLabel("Translation language")
         }
         .padding(.horizontal, 14).padding(.vertical, 10)
         .background(.ultraThinMaterial.opacity(0.7), in: RoundedRectangle(cornerRadius: 14))
-        .animation(.easeInOut(duration: 0.5), value: line.key)
+    }
+
+    @ViewBuilder private func row(_ l: LiveLine) -> some View {
+        Group {
+            if let t = Translations.shared.text(for: l.key, in: lang) {
+                Text(t).foregroundStyle(.white.opacity(l.id == current ? 0.95 : 0.4))
+            } else if l.id == current {
+                Text(lang == .english ? "English translation coming soon" : "Η μετάφραση έρχεται σύντομα")
+                    .italic().foregroundStyle(.white.opacity(0.35))
+            }
+        }
+        .font(.callout)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

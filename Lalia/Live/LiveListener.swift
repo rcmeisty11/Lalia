@@ -8,6 +8,7 @@ struct HeardWord: Sendable {
     let text: String
     let start: Double
     let end: Double
+    var english = false
 }
 
 /// Listens to the microphone (or, for testing, plays a file in real time) and turns it into Greek words
@@ -35,6 +36,42 @@ final class LiveListener {
     @ObservationIgnored private var fitter: LineFitter?
     /// Testing, or to go back to words only: `-liveFit NO`.
     static let fits = UserDefaults.standard.object(forKey: "liveFit") == nil || UserDefaults.standard.bool(forKey: "liveFit")
+    /// Languages › "Both": whether to listen for English at all (read when listening starts)…
+    static let englishKey = "liveEnglish"
+    private(set) var bilingual = false
+    /// …and which language is being sung now: the one whose lines fit the sound clearly better (`turn(by:)`). Without a
+    /// place there are no lines to try, and the model's own guess (`LineFitter.lean`, averaged) has to do.
+    private(set) var english = false
+    @ObservationIgnored private var lean = 0.0
+    static let leanTurn = 1.0
+    /// The line being sung scores 40–95; the best line of the other language 5–30 (New York and three Greek services).
+    static let turnLeast = 25.0, turnLead = 12.0
+    /// The model strongly suspects the other language, but no line of it has fitted yet. Words heard meanwhile are that language
+    /// misheard as this one, and would pull the place about (LiveSession). For `doubtFor` seconds at most: wordless melody
+    /// can sound like English for minutes.
+    private(set) var doubt = false
+    @ObservationIgnored private var doubtSince: Double?
+    static let doubtGuess = 2.0, doubtFor = 30.0
+    /// The language has changed (true: to English).
+    @ObservationIgnored var onTurn: ((Bool) -> Void)?
+    /// Testing: how fast a file is played, so that a slow simulator is given the time a phone would need.
+    @ObservationIgnored private var speed = 1.0
+    /// Settings › "Caption English talks". While someone talks at length in English and it isn't the text (a homily, the
+    /// readings, announcements), iOS's transcriber writes it down and Whisper rests; lines are still fitted, to notice
+    /// when the service goes on.
+    static let captionsKey = "liveCaptions"
+    static var wantsCaptions: Bool { UserDefaults.standard.object(forKey: captionsKey) == nil || UserDefaults.standard.bool(forKey: captionsKey) }
+    private(set) var captioning = false
+    /// What has been said, a sentence or so each, and the one being said.
+    private(set) var captions: [String] = []
+    private(set) var captionNow = ""
+    /// Whether what is heard now is not the text being followed (LiveSession).
+    @ObservationIgnored var isElsewhere: (() -> Bool)?
+    @ObservationIgnored private let judge = TalkJudge()
+    @ObservationIgnored private var captioner: AnyObject?
+    @ObservationIgnored private var talkLoop: Task<Void, Never>?
+    /// How sure it is that the talk is in English, as `lean`; and since when nothing has allowed captions.
+    @ObservationIgnored private var talkLean = 0.0
     /// Also save the microphone's sound here (LiveCapture: keeping Live listening for training).
     /// Set before `start`.
     @ObservationIgnored var recordTo: ChunkWriter?
@@ -127,6 +164,9 @@ final class LiveListener {
 
     /// Load the model ahead of time (the Live tab is open), so tapping the ear starts at once.
     func prepare() {
+        #if !targetEnvironment(simulator)
+        if #available(iOS 26, *), Self.wantsCaptions { Task { _ = await TalkCaptioner.prepare() } }
+        #endif
         guard whisper == nil, loadingTask == nil, Self.hasModel else { return }
         Task { _ = try? await loadModel() }
     }
@@ -167,6 +207,7 @@ final class LiveListener {
             }
             loop = Task { await self.run(w) }
             fitLoop = Task { await self.fitLines() }
+            if Self.wantsCaptions { talkLoop = Task { await self.watchForTalk() } }
         } catch {
             state = .failed(error.localizedDescription)
         }
@@ -175,6 +216,8 @@ final class LiveListener {
     func stop() {
         loop?.cancel(); loop = nil
         fitLoop?.cancel(); fitLoop = nil
+        talkLoop?.cancel(); talkLoop = nil
+        endCaptions()
         feeder?.cancel(); feeder = nil
         meter?.invalidate(); meter = nil
         if engine.isRunning {
@@ -197,6 +240,8 @@ final class LiveListener {
     private func reset() {
         buffer.reset()
         windowStart = 0; previous = []; emitted = 0; tentative = ""; clock = 0
+        bilingual = UserDefaults.standard.bool(forKey: Self.englishKey); english = false; lean = 0; doubt = false; doubtSince = nil
+        judge.reset(); talkLean = 0; captions = []; captionNow = ""
     }
 
     private func startMicrophone() throws {
@@ -228,7 +273,8 @@ final class LiveListener {
     /// Testing: plays a file into the buffer at `-liveSpeed` × real time (default 1).
     private func startFile(_ url: URL) throws {
         let samples = try AudioProcessor.loadAudioAsFloatArray(fromPath: url.path)
-        let speed = max(0.25, UserDefaults.standard.double(forKey: "liveSpeed").nonZero ?? 1)
+        let speed = max(0.05, UserDefaults.standard.double(forKey: "liveSpeed").nonZero ?? 1)
+        self.speed = speed
         let b = buffer
         feeder = Task.detached {
             let step = Self.rate / 10
@@ -244,21 +290,36 @@ final class LiveListener {
     // MARK: streaming
 
     private func run(_ w: WhisperKit) async {
-        let options = DecodingOptions(task: .transcribe, language: "el",
+        var options = DecodingOptions(task: .transcribe, language: "el",
                                       temperatureFallbackCount: 0,   // fallback turns repetitive chant into noise
                                       usePrefillPrompt: true, skipSpecialTokens: true, withoutTimestamps: false)
-        var lastPass = 0
+        var lastPass = 0, wasEnglish = false
         while !Task.isCancelled {
             let end = buffer.total
+            if captioning {
+                // iOS is writing it down: keep only the last seconds, for when the service goes on.
+                windowStart = max(windowStart, end - 4 * Self.rate)
+                previous = []; emitted = 0; lastPass = end; tentative = ""
+                buffer.trim(before: end - Int(LineFitter.seconds + 6) * Self.rate)
+                try? await Task.sleep(for: .milliseconds(300))
+                continue
+            }
             guard end - lastPass >= Int(Self.passEvery * Double(Self.rate)), end - windowStart >= Self.rate else {
                 try? await Task.sleep(for: .milliseconds(200))
                 continue
             }
             lastPass = end
+            if english != wasEnglish {
+                // The other language now: listen again to the last seconds, which were already in it.
+                wasEnglish = english
+                options.language = english ? "en" : "el"
+                windowStart = max(windowStart, end - Int(LineFitter.seconds) * Self.rate)
+                previous = []; emitted = 0
+            }
             let audio = buffer.slice(from: windowStart, to: end)
             let results = (try? await w.transcribe(audioArray: audio, decodeOptions: options)) ?? []
             guard !Task.isCancelled else { break }
-            absorb(results.flatMap(\.segments), end: end)
+            absorb(results.flatMap(\.segments), end: end, english: wasEnglish)
         }
     }
 
@@ -271,14 +332,35 @@ final class LiveListener {
         let need = Int(LineFitter.seconds * Double(Self.rate))
         while !Task.isCancelled {
             let now = buffer.total
-            let wait = max(LineFitter.every, 2 * fitter.took)
-            guard now >= need, now - last >= Int(wait * Double(Self.rate)), let ask = linesToFit?() else {
+            let wait = max(LineFitter.every, 2 * fitter.took * speed)
+            guard now >= need, now - last >= Int(wait * Double(Self.rate)) else {
                 try? await Task.sleep(for: .milliseconds(300))
+                continue
+            }
+            guard let ask = linesToFit?() else {
+                // No place yet, so no lines to try: only which language it is.
+                if bilingual || judge.talking || captioning {
+                    last = now
+                    let l = await fitter.language(buffer.slice(from: now - need, to: now))
+                    if bilingual { turn(l) }
+                    heardTalk(l)
+                } else {
+                    try? await Task.sleep(for: .milliseconds(300))
+                }
                 continue
             }
             last = now
             let fits = await fitter.fit(buffer.slice(from: now - need, to: now), ask.lines, in: ask.service)
             guard !Task.isCancelled else { break }
+            let judged = fitter.lean
+            if bilingual {
+                let had = doubt
+                turn(by: fits, judged)
+                if doubt, !had { last -= Int(3 * Double(Self.rate)) }        // look again sooner, around the last sure place
+            }
+            if judge.talking || captioning {
+                if let judged { heardTalk(judged) } else { heardTalk(await fitter.language(buffer.slice(from: now - need, to: now))) }
+            }
             let late = Double(buffer.total - now) / Double(Self.rate)
             Self.note(String(format: "%.0f s: fitted %d lines in %.2f s", Double(now) / Double(Self.rate), ask.lines.count, fitter.took))
             slow = late > 10 ? slow + 1 : 0
@@ -287,8 +369,103 @@ final class LiveListener {
         }
     }
 
+    private func heardTalk(_ new: Double?) {
+        if let new { talkLean = 0.5 * talkLean + 0.5 * new }
+    }
+
+    /// Every 3 s: is someone talking, and is it time to begin or end the captions?
+    private func watchForTalk() async {
+        guard #available(iOS 26, *) else { return }
+        #if targetEnvironment(simulator)
+        let able = true                       // the simulator has no transcriber: show when captions would run
+        #else
+        let able = await TalkCaptioner.prepare()
+        #endif
+        guard able else { Self.note("no captions on this device"); return }
+        var at = buffer.total, fed = 0, forIt = 0, against = 0
+        let step = Int(TalkJudge.seconds * Double(Self.rate))
+        while !Task.isCancelled {
+            if captioning, let c = captioner as? TalkCaptioner {
+                let now = buffer.total
+                if now > fed { c.hear(buffer.slice(from: fed, to: now)); fed = now }
+            }
+            guard buffer.total - at >= step else { try? await Task.sleep(for: .milliseconds(300)); continue }
+            judge.hear(buffer.slice(from: at, to: at + step))
+            at = max(at + step, buffer.total - 2 * step)
+            if !judge.talking, !captioning { talkLean *= 0.8 }
+            let elsewhere = isElsewhere?() ?? true
+            if !captioning {
+                forIt = judge.talking && elsewhere && talkLean > Self.leanTurn ? forIt + 1 : 0
+                if forIt >= 3 {
+                    forIt = 0; against = 0
+                    captions = []; captionNow = ""
+                    let c = TalkCaptioner()
+                    #if targetEnvironment(simulator)
+                    captions = ["(Captions run here on a phone.)"]
+                    #else
+                    guard await c.start({ [weak self] text, final in self?.caption(text, final) }), !Task.isCancelled else { c.stop(); return }
+                    #endif
+                    captioner = c
+                    fed = max(0, buffer.total - 14 * Self.rate)     // from a little before, not to lose how it began
+                    captioning = true
+                    Self.note(String(format: "captions on at %.0f s", Double(buffer.total) / Double(Self.rate)))
+                }
+            } else {
+                // The text again: at once. Singing, or another language: after a few looks.
+                against = judge.singing || talkLean < -Self.leanTurn ? against + 1 : 0
+                if !elsewhere || against >= 3 {
+                    endCaptions()
+                    Self.note(String(format: "captions off at %.0f s", Double(buffer.total) / Double(Self.rate)))
+                }
+            }
+        }
+    }
+
+    private func caption(_ text: String, _ final: Bool) {
+        guard captioning || final else { return }
+        let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if final { if !t.isEmpty { captions.append(t) }; captionNow = "" } else { captionNow = t }
+        if captions.count > 400 { captions.removeFirst(100) }
+    }
+
+    private func endCaptions() {
+        if #available(iOS 26, *) { (captioner as? TalkCaptioner)?.stop() }
+        captioner = nil; captioning = false; captionNow = ""
+    }
+
+    private func turn(_ new: Double?) {
+        guard let new else { return }
+        lean = 0.5 * lean + 0.5 * new
+        turn(to: lean > Self.leanTurn ? true : lean < -Self.leanTurn ? false : english)
+    }
+
+    /// By the lines: at once if those of the other language fit clearly better. The model's guess alone takes melodies
+    /// without clear words for English (a tenth of a Greek service), so here it is only averaged, for when the place is lost.
+    private func turn(by fits: [LineFitter.Fit], _ guess: Double?) {
+        if let guess { lean = 0.5 * lean + 0.5 * guess }
+        let en = fits.lazy.filter(\.english).map(\.score).max() ?? 0, el = fits.lazy.filter { !$0.english }.map(\.score).max() ?? 0
+        let t = Double(buffer.total) / Double(Self.rate)
+        if let guess, (english ? -guess : guess) > Self.doubtGuess, max(en, el) < Self.turnLeast || (en > el) != english {
+            if doubtSince == nil { doubtSince = t }
+        } else {
+            doubtSince = nil
+        }
+        defer { doubt = doubtSince.map { t - $0 < Self.doubtFor } ?? false }
+        guard max(en, el) >= Self.turnLeast, abs(en - el) >= Self.turnLead else { return }
+        // (In Greek litanies an English line sometimes fits by chance; the guess then says Greek, so both must agree.)
+        if en > el, (guess ?? 0) <= 0 { return }
+        turn(to: en > el)
+    }
+
+    private func turn(to now: Bool) {
+        guard now != english else { return }
+        english = now; doubtSince = nil; doubt = false
+        Self.note(String(format: "%@ now, at %.0f s", now ? "English" : "Greek", Double(buffer.total) / Double(Self.rate)))
+        onTurn?(now)
+    }
+
     /// One pass's segments (times from windowStart): confirm the words this pass and the last agree on.
-    private func absorb(_ segments: [TranscriptionSegment], end: Int) {
+    private func absorb(_ segments: [TranscriptionSegment], end: Int, english: Bool) {
         let t0 = Double(windowStart) / Double(Self.rate)
         let tEnd = Double(end) / Double(Self.rate)
         var segs: [(words: [HeardWord], end: Double)] = []
@@ -299,7 +476,7 @@ final class LiveListener {
             let a = min(t0 + Double(s.start), tEnd), b = min(max(t0 + Double(s.end), a), tEnd)
             let step = (b - a) / Double(ws.count)       // no word times from the model: spread them evenly
             segs.append((ws.enumerated().map { k, w in
-                HeardWord(text: w, start: a + step * Double(k), end: a + step * Double(k + 1))
+                HeardWord(text: w, start: a + step * Double(k), end: a + step * Double(k + 1), english: english)
             }, b))
         }
         let hyp = segs.flatMap(\.words)

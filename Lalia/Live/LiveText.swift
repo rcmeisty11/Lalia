@@ -41,7 +41,8 @@ struct LiveText {
 
     /// The second antiphon's refrain on a weekday («…ὁ ἐν ἁγίοις θαυμαστός»), if this day has it.
     private var weekdayRefrain: [Piece] = []
-    private static let weekdayRefrainID = "lit.antiphons.weekday-refrain"
+    /// "lit.antiphons.weekday-refrain", or a feast's until its leave-taking (tools/texts/build_days.py, REFRAINS).
+    private static func isRefrain(_ id: String) -> Bool { id.hasPrefix("lit.antiphons.") && id.hasSuffix("-refrain") }
 
     /// The text of `service` as sung on `day` (nil: the fixed text only).
     @MainActor
@@ -128,10 +129,10 @@ struct LiveText {
     private mutating func addSlot(_ slot: String, fills: [String: SlotFill], days: DayLibrary) {
         guard let fill = fills[slot] else { return }
         let info = days.maps?.slots[slot]
-        if fill.pick.contains("lit.antiphons"), fill.pick.contains(Self.weekdayRefrainID),
-           let blocks = days.texts[Self.weekdayRefrainID]?.blocks {
+        if fill.pick.contains("lit.antiphons"), let id = fill.pick.first(where: Self.isRefrain),
+           let blocks = days.texts[id]?.blocks {
             weekdayRefrain = blocks.indices.filter { blocks[$0].r != .rubric }
-                .map { (key: Self.weekdayRefrainID, index: $0, block: blocks[$0]) }
+                .map { (key: id, index: $0, block: blocks[$0]) }
         }
         // The antiphons have two forms, and the day's record says which is likely: listen for both.
         let other = slot == "antiphons" ? (fill.alts ?? []).first { $0.pick == ["lit.typika"] || $0.pick == ["lit.antiphons"] } : nil
@@ -142,7 +143,7 @@ struct LiveText {
     @MainActor
     private mutating func add(_ ids: [String], form: Int?, info: SlotInfo?, days: DayLibrary) {
         for id in ids {
-            if id == Self.weekdayRefrainID, !weekdayRefrain.isEmpty { continue }      // sung inside the antiphons
+            if Self.isRefrain(id), !weekdayRefrain.isEmpty { continue }      // sung inside the antiphons
             guard let opt = days.texts[id] else { continue }
             if let ids = opt.sections {
                 for sid in ids {

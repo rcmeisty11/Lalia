@@ -55,6 +55,11 @@
    "en": "Communion Hymn",
    "about": "«Αἰνεῖτε» on Sundays, a hymn for each weekday, or the feast's own."
   },
+  "communion-prayers": {
+   "gr": "Εὐχαὶ πρὸ τῆς Θείας Κοινωνίας",
+   "en": "Prayers before Communion",
+   "about": "In some churches a reader says these aloud while the people prepare."
+  },
   "ve.kathisma": {
    "gr": "Μακάριος ἀνήρ",
    "en": "“Blessed is the man”",
@@ -294,6 +299,9 @@
      "slot": "koinonikon"
     },
     {
+     "slot": "communion-prayers"
+    },
+    {
      "section": "communion"
     },
     {
@@ -444,6 +452,9 @@
     },
     {
      "slot": "koinonikon"
+    },
+    {
+     "slot": "communion-prayers"
     },
     {
      "section": "communion"

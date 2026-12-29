@@ -17,9 +17,10 @@
 		467846B25B4A45238FBAB287 /* Data in Resources */ = {isa = PBXBuildFile; fileRef = 7E1258F888568FB0D5DE9B5A /* Data */; };
 		469E418E7E37C164CE492739 /* Chants in Resources */ = {isa = PBXBuildFile; fileRef = 84BDF8A07F5BF302667467A4 /* Chants */; };
 		47D8CEB0C89BA5B7BFC21B7D /* Library.swift in Sources */ = {isa = PBXBuildFile; fileRef = F68B96AF5B368FECBE3F8EE5 /* Library.swift */; };
-		4CF9B4CDBA68CE2167362658 /* wrangler-account.json in Resources */ = {isa = PBXBuildFile; fileRef = 277842508BF5B9030BD9B19F /* wrangler-account.json */; };
 		5191E6E9A56F50C4320717C4 /* LiveSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8C3FED0FF4A433C75A2AC84 /* LiveSession.swift */; };
 		5D2DD721DCD7527B35F6468D /* SpeechController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99419C2E2C2F6555E1C44058 /* SpeechController.swift */; };
+		5F849774D8BE636A813E2083 /* EnglishLines.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C359B672187DC8DB192736E /* EnglishLines.swift */; };
+		6C9F6D57C08AAC3DF10D5913 /* TalkCaptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D2EB130EB547D204D9ABD30 /* TalkCaptions.swift */; };
 		85B378A1B10E904B52D08401 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E11129D3321C3103517F535 /* SettingsView.swift */; };
 		8851B38399D636D957193EF6 /* NewTestamentViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BD932F39C3E3E07E3E6A8C7 /* NewTestamentViews.swift */; };
 		9283E57E0E8D8F6736FD1969 /* GreekText.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3D90AEEE730D3B84B42963B /* GreekText.swift */; };
@@ -52,7 +53,6 @@
 		05E775AF562922D665DD7EB9 /* ChantRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChantRecorder.swift; sourceTree = "<group>"; };
 		07B39C6E752C6D4003C18D72 /* DayServiceViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayServiceViews.swift; sourceTree = "<group>"; };
 		24428AFDC03B7C53D0FFF577 /* WhisperModel */ = {isa = PBXFileReference; lastKnownFileType = folder; name = WhisperModel; path = Lalia/Resources/WhisperModel; sourceTree = SOURCE_ROOT; };
-		277842508BF5B9030BD9B19F /* wrangler-account.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "wrangler-account.json"; sourceTree = "<group>"; };
 		2E11129D3321C3103517F535 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		3713256339BC2C6C0AE7FEF3 /* Lalia.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Lalia.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3D409F18874C7CE2D1A683BF /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
@@ -60,6 +60,7 @@
 		4BD932F39C3E3E07E3E6A8C7 /* NewTestamentViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewTestamentViews.swift; sourceTree = "<group>"; };
 		6D986DC9808D90E216FCE587 /* LiveCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveCapture.swift; sourceTree = "<group>"; };
 		7957EF1206FC42C28D722AB4 /* LineFitter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LineFitter.swift; sourceTree = "<group>"; };
+		7C359B672187DC8DB192736E /* EnglishLines.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EnglishLines.swift; sourceTree = "<group>"; };
 		7E1258F888568FB0D5DE9B5A /* Data */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Data; path = Lalia/Resources/Data; sourceTree = SOURCE_ROOT; };
 		803EF62E03D6A9086609A2A8 /* ChantTiming.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChantTiming.swift; sourceTree = "<group>"; };
 		82D5C1F55D95A9BB379FD971 /* FieldRecordingViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FieldRecordingViews.swift; sourceTree = "<group>"; };
@@ -69,6 +70,7 @@
 		90087C917526A1835340B775 /* GreekParagraph.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GreekParagraph.swift; sourceTree = "<group>"; };
 		97DAB2EC663CC2A4F66F32D6 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		99419C2E2C2F6555E1C44058 /* SpeechController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechController.swift; sourceTree = "<group>"; };
+		9D2EB130EB547D204D9ABD30 /* TalkCaptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TalkCaptions.swift; sourceTree = "<group>"; };
 		AFD7DAA63ACF12C9E3D53177 /* LiturgyStartViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiturgyStartViews.swift; sourceTree = "<group>"; };
 		B514B80E5C458B14E6CC7F84 /* LiturgyViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiturgyViews.swift; sourceTree = "<group>"; };
 		B64CB2BC10E11CAF1DC3833B /* FieldRecording.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FieldRecording.swift; sourceTree = "<group>"; };
@@ -113,7 +115,6 @@
 			children = (
 				8F9A28D6C49DBE5091693A39 /* Info.plist */,
 				3D409F18874C7CE2D1A683BF /* PrivacyInfo.xcprivacy */,
-				24E592BFA11769985E708BEA /* .wrangler */,
 				E55007B40C62FDDBE3362143 /* App */,
 				C8C2522D6171DBC39E265F76 /* Audio */,
 				E9343BD894082A0325C07EAF /* Live */,
@@ -122,14 +123,6 @@
 				CFF7F5A002FDE8031CACF8A8 /* Views */,
 			);
 			path = Lalia;
-			sourceTree = "<group>";
-		};
-		24E592BFA11769985E708BEA /* .wrangler */ = {
-			isa = PBXGroup;
-			children = (
-				6F49BECDB563CFF1BEFFB571 /* cache */,
-			);
-			path = .wrangler;
 			sourceTree = "<group>";
 		};
 		320CAAEFC957247A323FA444 /* Resources */ = {
@@ -141,14 +134,6 @@
 				24428AFDC03B7C53D0FFF577 /* WhisperModel */,
 			);
 			path = Resources;
-			sourceTree = "<group>";
-		};
-		6F49BECDB563CFF1BEFFB571 /* cache */ = {
-			isa = PBXGroup;
-			children = (
-				277842508BF5B9030BD9B19F /* wrangler-account.json */,
-			);
-			path = cache;
 			sourceTree = "<group>";
 		};
 		702EABEBA76259E8957FBE55 /* Model */ = {
@@ -186,6 +171,7 @@
 			isa = PBXGroup;
 			children = (
 				07B39C6E752C6D4003C18D72 /* DayServiceViews.swift */,
+				7C359B672187DC8DB192736E /* EnglishLines.swift */,
 				82D5C1F55D95A9BB379FD971 /* FieldRecordingViews.swift */,
 				90087C917526A1835340B775 /* GreekParagraph.swift */,
 				AFD7DAA63ACF12C9E3D53177 /* LiturgyStartViews.swift */,
@@ -220,6 +206,7 @@
 				E571090534838216FD5ADD43 /* LiveTiming.swift */,
 				4177A546E16D6E1D3C8E243E /* LiveTracker.swift */,
 				FD1D06B42539704556040AAB /* ParishLink.swift */,
+				9D2EB130EB547D204D9ABD30 /* TalkCaptions.swift */,
 			);
 			path = Live;
 			sourceTree = "<group>";
@@ -303,7 +290,6 @@
 				467846B25B4A45238FBAB287 /* Data in Resources */,
 				0E857D1C18021465666CCCCC /* PrivacyInfo.xcprivacy in Resources */,
 				18C578CF4B4CFAF6FEF3ABDA /* WhisperModel in Resources */,
-				4CF9B4CDBA68CE2167362658 /* wrangler-account.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -319,6 +305,7 @@
 				EA94D988EC5A7C6AA90C7F6D /* ChantTiming.swift in Sources */,
 				072E22D42CCE251D3640067F /* DayService.swift in Sources */,
 				EF2AE60F9DB3E6A22E97366B /* DayServiceViews.swift in Sources */,
+				5F849774D8BE636A813E2083 /* EnglishLines.swift in Sources */,
 				EFB42CEA0D1ECC64F4758609 /* FieldRecorder.swift in Sources */,
 				A9D9C5764F5577C06CCDAF02 /* FieldRecording.swift in Sources */,
 				A82FEFD66783CB80B46D9E6C /* FieldRecordingViews.swift in Sources */,
@@ -343,6 +330,7 @@
 				85B378A1B10E904B52D08401 /* SettingsView.swift in Sources */,
 				5D2DD721DCD7527B35F6468D /* SpeechController.swift in Sources */,
 				C4185F6D1357E03FE8833970 /* SyncEditorView.swift in Sources */,
+				6C9F6D57C08AAC3DF10D5913 /* TalkCaptions.swift in Sources */,
 				FEB39C3D11A8C8D6EF2E1C34 /* WhisperBenchView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -405,7 +393,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 9GQ93K325T;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -464,7 +452,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 9GQ93K325T;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;

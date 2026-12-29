@@ -77,6 +77,28 @@ final class LiveSession {
     @ObservationIgnored private var scoreLog: [String: [Double]] = [:]
 
     @ObservationIgnored private var trackers: [String: LiveTracker] = [:]
+    /// The same services in English, if Lalia is to follow that too; `greek[k]`: the word of the Greek tracker where the
+    /// voice is when it is at English word k. A place found in English is carried over to the Greek, which is what is shown.
+    private struct InEnglish {
+        let tracker: LiveTracker; let greek: [Int]
+        /// Lines said all through the service («Κύριε, ἐλέησον», «Ἀμήν»): hearing one says nothing about where.
+        let common: Set<Int>
+        var inStep = false
+    }
+    /// "Both" only. The language has just changed. The same text may come again, from the start of the part or of the line,
+    /// or the service may simply go on; churches do both, even within one litany. Until a line or a few words
+    /// show which, all of these are open and the text waits.
+    private struct Fork { let at: Double, english: Bool; var agreeing = 0 }
+    @ObservationIgnored private var fork: Fork?
+    static let forkFor = 20.0
+    /// Lines where we may have been before a doubt about the language (`LiveListener.doubt`).
+    @ObservationIgnored private var doubtful: [Int] = []
+    /// In "Both", at the end of a part, this much longer before the clock goes on to the next: it may be repeated.
+    static let repeatWait = 8.0
+    private var mixed: Bool { followed.map { inEnglish[$0] != nil } ?? false }
+    @ObservationIgnored private var inEnglish: [String: InEnglish] = [:]
+    /// A service needs English for this share of its lines.
+    static let englishShare = 0.4
     @ObservationIgnored private var today: String?
     /// The services Auto considers at this hour: Orthros and the day's Liturgy in the morning; Vespers, the
     /// Liturgy (some parishes serve it in the evening) and the Presanctified (on its days) later. St Basil's
@@ -239,6 +261,8 @@ final class LiveSession {
         if choice != "auto" { choose(choice) }
         listener.onWords = { [weak self] in self?.hear($0) }
         listener.linesToFit = { [weak self] in self?.linesToFit() }
+        listener.onTurn = { [weak self] in self?.turned(toEnglish: $0) }
+        listener.isElsewhere = { [weak self] in self?.outsideText ?? true }
         listener.onFits = { [weak self] in self?.fitted($0, at: $1, in: $2) }
         #if DEBUG
         let d = UserDefaults.standard
@@ -335,7 +359,7 @@ final class LiveSession {
         position = 0; unsure = 1; recent = []; history = []; recognised = []; tempo = [:]; hearsWords = false; lostAWhile = false; traced = -1
         hint = nil; heardTimes = []; scores = []; loudness = 0; scoreLog = [:]
         paces = []; reading = []; keepingTime = false; marker = Marker(); drift = nil; sounds = []; lastMatched = 0
-        trackers = [:]
+        trackers = [:]; inEnglish = [:]; fork = nil; doubtful = []
     }
 
     /// Follow this service only (tapping a candidate), or let the best one win again.
@@ -386,6 +410,66 @@ final class LiveSession {
             if svc.id == "presanctified" && day?.service != "presanctified" && eve?.service != "presanctified" { continue }
             let t = LiveText(service: svc, day: svc.id == "vespers" ? eve : day)
             if !t.lines.isEmpty { trackers[svc.id] = LiveTracker(t) }
+        }
+        inEnglish = UserDefaults.standard.bool(forKey: LiveListener.englishKey) ? trackers.compactMapValues(Self.inEnglish) : [:]
+    }
+
+    private static func inEnglish(_ tr: LiveTracker) -> InEnglish? {
+        let en = LiveTracker(tr.text, english: true)
+        guard tr.count > 0, Double(Set(en.lineOf).count) > englishShare * Double(tr.text.lines.count) else { return nil }
+        // As far through the Greek line as through the English one.
+        var first: [Int: Int] = [:], size: [Int: Int] = [:], length: [Int: Int] = [:]
+        for (j, l) in tr.lineOf.enumerated() { if first[l] == nil { first[l] = j }; size[l, default: 0] += 1 }
+        for l in en.lineOf { length[l, default: 0] += 1 }
+        var at = 0, line = -1
+        let greek = en.lineOf.map { l in
+            at = l == line ? at + 1 : 0; line = l
+            guard let a = first[l], let n = size[l] else { return -1 }
+            return a + min(n - 1, at * n / max(1, length[l]!))
+        }
+        var times: [String: [Int]] = [:]
+        for l in tr.text.lines { times[l.words.map(LiveTracker.sound).joined(separator: " "), default: []].append(l.id) }
+        return greek.contains(-1) ? nil : InEnglish(tracker: en, greek: greek, common: Set(times.values.filter { $0.count >= 3 }.joined()))
+    }
+
+    /// Where the voice may go on from after a change of language: the start of the part, this line again, the next one; and
+    /// near the start of a part, the part before (the clock or the last words may already have gone on from it).
+    private func repeats(_ tr: LiveTracker, from line: Int) -> [Int] {
+        let lines = tr.text.lines, parts = tr.text.parts, p = lines[line].part
+        var out = [parts[p].lines.lowerBound, line, line + 1]
+        if p > 0, line - parts[p].lines.lowerBound < 3 { out.append(parts[p - 1].lines.lowerBound) }
+        if p + 1 < parts.count, parts[p].lines.upperBound - line <= 3 { out.append(parts[p + 1].lines.lowerBound) }
+        return out.filter { lines.indices.contains($0) }
+    }
+
+    private func turned(toEnglish: Bool) {
+        guard mixed, let id = followed, let e = inEnglish[id], let tr = tracker, let s = tr.shown else { return }
+        fork = Fork(at: now, english: toEnglish)
+        let from = repeats(tr, from: tr.lineOf[s.j])
+        if toEnglish {
+            if let k = e.greek.indices.last(where: { e.greek[$0] <= s.j }) { e.tracker.carry(to: k, t: s.t, recognised: false) }
+            inEnglish[id]!.inStep = true
+            e.tracker.open(at: from.compactMap { e.tracker.first(ofLine: $0) })
+        } else {
+            tr.open(at: from.compactMap { tr.first(ofLine: $0) })
+        }
+    }
+
+    /// Words heard in English: found in the English text, and the place carried over to the Greek.
+    private func hearEnglish(_ w: HeardWord) {
+        for (id, tr) in trackers {
+            guard let e = inEnglish[id] else { scoreLog[id, default: [0]].append(tr.score); continue }
+            if id == followed, w.end < fittedTo { continue }
+            if !e.inStep {
+                // The Greek has moved since (heard, fitted or tapped): start from there.
+                if let s = tr.shown, let k = e.greek.indices.last(where: { e.greek[$0] <= s.j }) { e.tracker.carry(to: k, t: s.t, recognised: false) }
+                inEnglish[id]!.inStep = true
+            }
+            let before = e.tracker.matched, had = e.tracker.score, last = scoreLog[id]?.last ?? 0
+            e.tracker.hear(w.text, at: w.end)
+            scoreLog[id, default: [0]].append(last + max(0, e.tracker.score - had))
+            if id == followed, fork != nil, let s = e.tracker.shown, e.common.contains(e.tracker.lineOf[s.j]) { continue }
+            if e.tracker.matched != before, let s = e.tracker.shown { tr.carry(to: e.greek[s.j], t: s.t, recognised: true) }
         }
     }
 
@@ -444,24 +528,60 @@ final class LiveSession {
             }.enumerated().filter { ($0.offset + fitTurn) % 2 == 0 }.map(\.element)
             picked += far.prefix(max(16, Self.fitLines - picked.count))
         }
-        return (id, picked.map { j in
-            LineFitter.Line(start: j, words: (j..<min(j + 20, tr.count)).map { tr.text.lines[tr.lineOf[$0]].words[tr.wordOf[$0]] })
-        })
+        func lines(_ t: LiveTracker, _ from: [Int], english: Bool) -> [LineFitter.Line] {
+            from.map { LineFitter.Line(start: $0, words: Array(t.words[$0..<min($0 + 20, t.count)]), english: english) }
+        }
+        guard let e = inEnglish[id] else { return (id, lines(tr, picked, english: false)) }
+        // Both languages, mostly the one being sung. Of the other: these lines, and where a repeat would begin (its first
+        // four lines: by the time of the next look it may be well into it).
+        // In doubt about the language: the other one, around where we were when the doubt began and half a minute before that
+        // (a petition that isn't in the text may have pulled the place ahead by its last words).
+        let doubt = listener.doubt
+        if !doubt { doubtful = [] } else if doubtful.isEmpty {
+            doubtful = [30.0, 8.0].compactMap { back in history.last { $0.t < now - back }.map { tr.lineOf[$0.j] } }
+        }
+        let en = e.tracker, last = doubtful.first ?? tr.shown.map { tr.lineOf[$0.j] } ?? here
+        let middles = doubt ? doubtful + [last] : [here]
+        func far(_ k: Int) -> Int { middles.map { abs(en.lineOf[k] - $0 - 2) }.min()! }
+        let again = Set(repeats(tr, from: last).flatMap { $0..<($0 + 4) }), places = Set(picked.map(line)).union(again).union(doubt ? Set(middles.flatMap { $0 - 3...$0 + 7 }) : [])
+        var ours: [Int] = [], from = 0
+        for k in 0..<en.count {
+            if k == 0 || en.lineOf[k] != en.lineOf[k - 1] { from = k }
+            if (k - from) % 8 == 0, places.contains(en.lineOf[k]) { ours.append(k) }
+        }
+        ours.sort { far($0) < far($1) }
+        func choose(_ near: [Int], _ line: (Int) -> Int, _ all: [Int], sung: Bool) -> [Int] {
+            let some = Array(near.prefix(doubt ? (sung ? 12 : 40) : lost ? 28 : sung ? 32 : 8))
+            return some + all.filter { again.contains(line($0)) && !some.contains($0) }.prefix(doubt || sung && fork == nil ? 8 : 16)
+        }
+        return (id, lines(tr, choose(picked, line, starts, sung: !listener.english), english: false)
+                  + lines(en, choose(ours, { en.lineOf[$0] }, ours, sung: listener.english), english: true))
     }
 
-    private func fitted(_ fits: [LineFitter.Fit], at t: Double, in service: String) {
+    private func fitted(_ found: [LineFitter.Fit], at t: Double, in service: String) {
+        let e = inEnglish[service]
+        // An English line's place in the Greek; `last` words of either tell whether two places say the same.
+        struct Placed { let score: Double, end: Int, said: [String] }
+        func placed(_ f: LineFitter.Fit) -> Placed {
+            guard f.english, let e else { return Placed(score: f.score, end: f.end, said: []) }
+            return Placed(score: f.score, end: e.greek[f.end], said: ["en"] + e.tracker.words[max(0, f.end - 3)...f.end].map(LiveTracker.sound))
+        }
+        let fits = found.map(placed)
         guard service == followed, let tr = tracker, let best = fits.max(by: { $0.score < $1.score }), best.score >= Self.fitLeast else { return }
         // The same words elsewhere (a refrain, a litany's response) are no rival: take the nearest of them.
         func words(_ j: Int) -> [String] { (max(0, j - 3)...j).map { LiveTracker.sound(tr.text.lines[tr.lineOf[$0]].words[tr.wordOf[$0]]) } }
-        let said = words(best.end)
-        let rival = fits.filter { abs(tr.lineOf[$0.end] - tr.lineOf[best.end]) > 2 && words($0.end) != said }.map(\.score).max() ?? 0
+        func said(_ f: Placed) -> [String] { f.said.isEmpty ? words(f.end) : f.said }
+        let these = said(best)
+        let rival = fits.filter { abs(tr.lineOf[$0.end] - tr.lineOf[best.end]) > 2 && said($0) != these }.map(\.score).max() ?? 0
         #if DEBUG
-        if UserDefaults.standard.bool(forKey: "liveLog") { print("[Fit] \(Int(t)) s, score \(Int(best.score)), rival \(Int(rival)): \(said.joined(separator: " "))") }
+        if UserDefaults.standard.bool(forKey: "liveLog") { print("[Fit] \(Int(t)) s, score \(Int(best.score)), rival \(Int(rival)): \(these.joined(separator: " "))") }
         #endif
         guard best.score - rival >= Self.fitLead else { return }
-        let j = fits.filter { words($0.end) == said }.min { abs(Double($0.end) - position) < abs(Double($1.end) - position) }?.end ?? best.end
+        let j = fits.filter { said($0) == these }.min { abs(Double($0.end) - position) < abs(Double($1.end) - position) }?.end ?? best.end
         let follows = tr.shown.map { (-5..<25).contains(j - $0.j) } ?? false
         tr.fitted(at: j, t: t - 1)
+        inEnglish[service]?.inStep = false
+        if let e, !e.common.contains(tr.lineOf[j]) { fork = nil }
         marker.agreeing = (follows ? marker.agreeing : 0) + Self.confirmWords
         fittedAt = now; fittedTo = t - 1
         recognised = [(now, true)]
@@ -472,18 +592,24 @@ final class LiveSession {
         guard !words.isEmpty else { return }
         // Every service keeps listening, even when one is chosen, so going back to Auto is instant.
         for w in words {
+            if mixed, listener.doubt, w.english == listener.english { continue }
             let before = tracker.map { ($0.matched, $0.shown?.j) }
-            for (id, tr) in trackers {
+            if w.english, !inEnglish.isEmpty { hearEnglish(w) } else { for (id, tr) in trackers {
+                inEnglish[id]?.inStep = false
                 // (words that come late, from before the last clear fit, would only pull it back)
                 if id == followed, w.end < fittedTo { continue }
                 tr.hear(w.text, at: w.end)
                 scoreLog[id, default: [0]].append(tr.score)
-            }
+            } }
             if let tr = tracker, let before, w.end >= fittedTo {
                 let ok = tr.matched != before.0
                 recognised.append((now, ok))
                 if ok, let s = tr.shown {
                     marker.agreeing = before.1.map { abs(s.j - $0) < 12 } == true ? marker.agreeing + 1 : 1
+                    if let k = fork, k.english == w.english, let id = followed, inEnglish[id]?.common.contains(tr.lineOf[s.j]) == false {
+                        fork!.agreeing = min(k.agreeing + 1, marker.agreeing)
+                        if fork!.agreeing >= Self.confirmWords { fork = nil }
+                    }
                     history.append((s.t, s.j))
                 }
             }
@@ -557,7 +683,7 @@ final class LiveSession {
         recognised = []; tempo = [:]
         paces = LiveTiming.shared.paces(tr)
         reading = LiveTiming.shared.reading(tr)
-        marker = Marker(); drift = nil; lastMatched = tr.matched
+        marker = Marker(); drift = nil; lastMatched = tr.matched; fork = nil
         position = Double(tr.shown?.j ?? 0)
         jumps += 1
         phase = .following
@@ -575,11 +701,18 @@ final class LiveSession {
     /// Lalia hears something that isn't this text, or nothing at all: the clock waits. Judged by whether the
     /// words are recognised, not by how many there are, and by real silence, not a faint microphone.
     private func elsewhere(_ lag: Double) -> Bool {
+        if listener.captioning { return true }
         guard lag > 20 else { return false }
         // Only the last half minute counts: in quiet chant no new words come, and the old ones must not stop the clock for good.
         let lately = recognised.filter { $0.t > now - 30 }
         if lately.count >= 12, Double(lately.filter(\.ok).count) < 0.25 * Double(lately.count) { return true }
         return demoClock == nil && loudness < 0.004 && heardTimes.isEmpty && listener.tentative.isEmpty
+    }
+
+    /// Nothing of the text recognised for a while (or no place yet): what is said now may be a talk.
+    private var outsideText: Bool {
+        guard let s = tracker?.shown else { return true }
+        return now - s.t > 20
     }
 
     /// Usual seconds from the start of its part to word `j`.
@@ -632,7 +765,7 @@ final class LiveSession {
             guard next < tr.count else { break }
             var used = paces[j] + reading[j]
             if part(next) != part(j) {
-                let wait = paces[j] > 0 ? min(30, paces[j] * 1.3 + 5) : 5
+                let wait = (paces[j] > 0 ? min(30, paces[j] * 1.3 + 5) : 5) + (mixed ? Self.repeatWait : 0)
                 guard !crossed, seconds >= wait else { break }
                 if tr.text.canSkip(part(next), form: singing) {
                     // Not every parish does this part: after a little longer, go on to the next that all do.
@@ -733,7 +866,8 @@ final class LiveSession {
         }
         if keepingTime != (clock && lag > 4) { keepingTime = clock && lag > 4 }
         let earned = lag <= Self.coastFor && marker.goodSince.map { marker.goodUntil - $0 >= Self.earnedAfter } ?? false
-        let running = clock && (earned || !elsewhere(lag))
+        if let k = fork, now - k.at > Self.forkFor { fork = nil }
+        let running = clock && fork == nil && !(mixed && listener.doubt) && (earned || !elsewhere(lag))
         if running, !moved {
             // Quiet chant can last for several parts without one word getting through (the Entrance, then the
             // Trisagion): once a part has had all its usual time, go on again.
@@ -822,6 +956,8 @@ final class LiveSession {
         guard !remote, let tr = tracker, let j = tr.first(ofLine: line) else { return }
         tapped = (now, tr.text.lines[line].part)
         tr.place(at: j, t: now)
+        for id in inEnglish.keys { inEnglish[id]!.inStep = false }
+        fork = nil
         let jump = abs(Double(j) - position) > 15
         position = Double(j)
         recognised = []
@@ -843,7 +979,7 @@ final class LiveSession {
         let s = tracker?.shown
         let row: [String: Any] = ["t": (now * 10).rounded() / 10, "p": place.map { text?.lines[$0.line].key ?? "" } ?? "", "j": Int(position),
                                   "tj": s?.j ?? -1, "lag": s.map { ((now - $0.t) * 10).rounded() / 10 } ?? -1, "m": tracker?.matched ?? 0,
-                                  "clock": keepingTime, "hint": hint?.rawValue ?? "", "loud": (loudness * 1000).rounded() / 1000,
+                                  "clock": keepingTime, "en": listener.english, "cap": listener.captioning, "fork": fork != nil || listener.doubt, "hint": hint?.rawValue ?? "", "loud": (loudness * 1000).rounded() / 1000,
                                   "rate": (Double(heardTimes.count) / 1.5).rounded() / 10, "words": recent.suffix(6).joined(separator: " "),
                                   "tent": listener.tentative.split(separator: " ").count]
         guard let d = try? JSONSerialization.data(withJSONObject: row, options: [.sortedKeys, .withoutEscapingSlashes]) else { return }

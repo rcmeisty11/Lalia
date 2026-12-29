@@ -122,6 +122,7 @@ struct SectionReaderView: View {
     @State private var choices = LiturgyChoices.shared
     @AppStorage("fontSize") private var fontSize = 22.0
     @AppStorage("showRoles") private var showRoles = true
+    @AppStorage(EnglishLines.key) private var showEnglish = false
 
     private var service: Service? { Library.shared.services.first { $0.id == ref.service } }
     private var section: LiturgySection? { service?.sections.first { $0.id == ref.section } }
@@ -148,6 +149,7 @@ struct SectionReaderView: View {
                         Text(section.gr).font(.system(.title2, design: .serif).weight(.semibold))
                         Text(section.en).font(.subheadline).foregroundStyle(.secondary)
                         if let slot = section.alt { altBadge(service, section, slot) }
+                        ShowEnglishButton().padding(.top, 8)
                     }
                     ChantBar(key: chantKey)
                     ForEach(Array(flat.paragraphs.enumerated()), id: \.offset) { k, p in
@@ -205,21 +207,38 @@ struct SectionReaderView: View {
                         .font(.caption2.weight(.semibold)).textCase(.uppercase)
                         .foregroundStyle(.secondary)
                 }
-                GreekParagraph(
-                    words: p.range.map { ($0, flat.words[$0]) },
-                    selected: sel.flatMap { p.range.contains($0) ? $0 : nil },
-                    speaking: clip(spk, to: p.range),
-                    fontSize: p.quiet ? fontSize * 0.85 : fontSize,
-                    onTap: { i in tap(i, flat) }
-                )
-                .equatable()
-                .opacity(p.quiet ? 0.75 : 1)
+                let size = p.quiet ? fontSize * 0.85 : fontSize
+                if showEnglish, let lines = EnglishLines.of(Array(flat.words[p.range]), block: "\(chantKey).b\(p.block)") {
+                    VStack(alignment: .leading, spacing: size * 0.55) {
+                        ForEach(lines) { l in
+                            let r = (p.range.lowerBound + l.range.lowerBound)..<(p.range.lowerBound + l.range.upperBound)
+                            VStack(alignment: .leading, spacing: size * 0.18) {
+                                greek(r, flat: flat, sel: sel, spk: spk, size: size)
+                                if let en = l.english { EnglishLine(text: en, greekSize: size) }
+                            }
+                        }
+                    }
+                    .opacity(p.quiet ? 0.75 : 1)
+                } else {
+                    greek(p.range, flat: flat, sel: sel, spk: spk, size: size).opacity(p.quiet ? 0.75 : 1)
+                }
             }
             .padding(.leading, p.quiet ? 10 : 0)
             .overlay(alignment: .leading) {
                 if p.quiet { Rectangle().fill(.secondary.opacity(0.3)).frame(width: 2) }
             }
         }
+    }
+
+    private func greek(_ range: Range<Int>, flat: FlatSection, sel: Int?, spk: Range<Int>?, size: Double) -> some View {
+        GreekParagraph(
+            words: range.map { ($0, flat.words[$0]) },
+            selected: sel.flatMap { range.contains($0) ? $0 : nil },
+            speaking: clip(spk, to: range),
+            fontSize: size,
+            onTap: { i in tap(i, flat) }
+        )
+        .equatable()
     }
 
     private func card(_ i: Int, _ flat: FlatSection) -> some View {

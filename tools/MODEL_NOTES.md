@@ -3,6 +3,9 @@
 *Saved 26 Nov 2026.*
 
 ## Live tab: pick up here (27 Dec 2026)
+**Newest (29 Dec 2026):** the "Both" version is on Randall's iPhone and in build 6. Randall's word: "working really well", but the Our Father repeated in English took
+about 20 s to catch up. Summary and next steps: `PICK_UP_HERE.md`; details: the '"Both" mode' section at the end. The paragraphs below are older.
+
 **On Randall's iPhone:** build 5 (28 Dec 2026), with line fitting and the "after the Typika" fix below (follow-along marker, steady scrolling, loops ignored, antiphon refrains, Antiphons and
 Typika in one slot). Randall's word on the build before it (26 Dec): "noticeably better but not perfect". On the line-fitting version (28 Dec): "this is working out really well".
 **Committed** 28 Dec on the branch `live-build-5`.
@@ -22,6 +25,18 @@ Beatitudes while the Entrance and Trisagion were sung; hardly a word recognised)
 - With nothing recognised for 60 s, a part that has had its full usual time is left by time alone, up to two parts further (`unheardParts`).
 Entrance now shown at +101 s (really +115), Trisagion at +141, then steadily from +247 (really +194). Test: `live-tests/exp/after.py`; it goes on
 15 min past the Typika (`typ.py` stopped after three, which hid this). `lost.py` and `eps.py` list the long losses in all tagged services.
+
+**English (28 Dec 2026): text in the app, listening built (on the phone since 28 Dec; replaced by "Both" on 29 Dec).** Lalia will be free (Randall, 28 Dec), so
+the non-commercial AGES texts can be used. Randall is not in a parish.
+- **Text:** `tools/texts/build_english.py` makes `translations/en.json` (16,614 sentences) from the AGES English libraries (`tools/texts/ages_english.py`):
+  the GOA's Liturgy, the Dedes hymns. Its report, least certain first: `LaliaData/translations/report.tsv`. The translation Claude made on 1 Dec is kept
+  beside it and fills the gaps (psalm verses, Beatitudes). What was still blank on 28 Dec (readings, most psalms) is filled by `fill_english.py` since 29 Dec: see README, *English*.
+- **small-2 still understands English,** no retraining needed. New York cathedral recording (SXfOzEm8e5U: about 27 min of English, and it sings the GOA's
+  words): fitting a 10 s piece among about 50 lines in both languages, right line 36 of 43; with a lead of 15 or more, 32 of 35. Stock small: 36, 31 of 34.
+  Telling English from Greek: about 90% of 14 s pieces (42 of 48 English; 38 and 35 of 40 Greek).
+- **Listening:** Settings › "Also follow English" (`liveEnglish`, off by default). `LineFitter` tries lines in both languages and gives the language
+  (`lean`); `LiveListener.english` sets Whisper's language; `LiveSession.inEnglish` has a second tracker per service, whose place is carried to the Greek.
+  Off, nothing changes.
 
 **Next, in this order**
 1. Hear how the new build did in church. With Settings › "Keep Live listening for training" on, `live.json` shows what was heard, the places and the taps.
@@ -536,3 +551,20 @@ and left, it is within one line 85% of the time after 10 s, 68% after 30 s, 52% 
   Randall checked the first 17 on that page (`LaliaData/forks.json`): no catechumens' litany in any, as the comparison says. They found the page
   too hard to answer from, so don't send them back to it; ask about their own parish instead.
 - **Tests:** scripts, held-out tables and clips are in `LaliaData/live-tests` (README there).
+
+## "Both" mode: Greek and English, repeated or not (28–29 Dec 2026)
+- **Two modes** (Live's start screen, Settings): Mostly Greek (default; nothing below runs) and Both.
+- **Which language:** the best line of each language is fitted every look. The sung one scores 40–95, the other usually 5–30. English needs a
+  score ≥ 25, a lead ≥ 12 *and* the model's own guess leaning English. The guess alone (the first version) took 0–10% of Greek stretches for
+  English; with both, 0 of 618 looks in three Greek services (dc4SWAuP0tk, 9CiA4NqtVI4, hM2K7jPZGWw), chosen after seeing them.
+- **Change of language** (`Fork`): the start of the part, the same line and the next are all open, and the clock waits (20 s at most).
+  «Κύριε, ἐλέησον» and other lines said three times or more don't settle it.
+- **Doubt** (`LiveListener.doubt`): the guess says the other language but no line fits yet. Words are not trusted, the clock waits (30 s at most) and
+  lines are tried around where we were at the start of the doubt and 30 s before. Needed in Merrick, whose extra petition had pulled the place on.
+- **Test services** in `LaliaData/mixed-tests` (README, scripts there). Through the app in the simulator at quarter speed, about 100 s each:
+  Creed repeated from the top (NY, Babylon, Charlotte, Merrick), litanies that carry on in English (Babylon, Merrick ×2), back to Greek (Merrick
+  ×2): all found, 6–29 s after the change (reference times are rough). The doubt rule was tuned on one Merrick litany; the other passages were not used to choose anything.
+- **Mostly Greek** after all this: identical to build 5 on both held-out services (`run8.sh`, words only).
+- **Not tested:** a whole mixed service, a phone (speed, heat, battery), captions inside the app. Newburgh has few matched lines.
+- **Known:** walking in, a wrong place can hold until a line fits; captions can start during a long spoken prayer before any place is found.
+- **Captions** (`TalkCaptions`): iOS's sound recognition tells speech from singing; SpeechTranscriber (iOS 26, English only) writes it down.
